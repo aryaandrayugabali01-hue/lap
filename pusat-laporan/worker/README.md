@@ -56,3 +56,10 @@ The portal is an independent reporting tool, not an official OJK or government w
 
 - Uploaded filenames are reduced to a basename; path separators, control characters, and unsafe filename characters are removed before storage.
 - The original filename is encoded for the HTTP `Content-Disposition` response header. Files are stored as private D1 BLOB attachments and are served only through an authenticated admin session.
+
+## Static asset delivery
+
+- Public portal assets are served through jsDelivr using a pinned Git commit so CSS, JavaScript, fonts, and images have stable content types and deterministic versions.
+- GitHub Raw at the same commit is retained as an upstream fallback.
+- User HTML is revalidated on every browser visit. Other public static assets use versioned immutable cache keys; admin assets remain private and are not cached.
+- When changing public static assets, update `ASSET_VERSION` in both Worker entrypoints to a commit containing the intended asset files, then update cache-busting query values in HTML and CSS references.
