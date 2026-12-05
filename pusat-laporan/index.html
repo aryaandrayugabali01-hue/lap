@@ -123,20 +123,44 @@
       </div>
     </section>
 
-    <section class="guest-index-privasi-section">
+    <section class="guest-index-privasi-section" aria-labelledby="privacy-title">
       <div class="container">
-        <h2 class="section-title text-center">Kebijakan Privasi</h2>
-        <div class="guest-index-privasi-content mx-auto">
+        <h2 class="section-title text-center" id="privacy-title">Kebijakan Privasi</h2>
+        <p class="guest-index-privacy-hint text-center">Geser isi kotak untuk membaca kebijakan dari awal hingga akhir</p>
+        <div class="guest-index-privasi-content mx-auto" role="region" aria-label="Isi lengkap kebijakan privasi" tabindex="0">
           <article class="guest-index-privacy-summary">
             <div class="guest-index-privacy-icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></div>
-            <div><h3>Keamanan Data Pengguna</h3><p class="mb-0">Akses informasi pribadi dibatasi untuk administrator yang memiliki sesi akses.</p></div>
+            <div><h3>Keamanan Data Pengguna</h3><p class="mb-0">Informasi pribadi dan lampiran dibatasi untuk administrator dengan sesi akses yang sah.</p></div>
           </article>
-          <article class="guest-index-privacy-detail">
-            <h3>Pengumpulan Data Pribadi</h3>
-            <p>Untuk menerima dan menindaklanjuti laporan, sistem memproses informasi yang dikirim melalui formulir, termasuk nama, nomor kontak, email jika diisi, kronologi, tanggal atau lokasi kejadian, dan bukti pendukung.</p>
-            <p>Sistem juga mencatat alamat IP koneksi, waktu pengiriman, perkiraan lokasi jaringan, penyedia jaringan, serta informasi browser dan perangkat yang tersedia. Lokasi jaringan merupakan perkiraan, bukan alamat rumah atau alamat jalan.</p>
-            <p class="mb-0">Halaman cek status publik hanya menampilkan ringkasan laporan, riwayat status, dan tanggapan melalui nomor tiket. Simpan nomor tiket secara pribadi dan jangan mengirimkan kata sandi, PIN, atau OTP.</p>
-          </article>
+          <div class="guest-index-privacy-scroll">
+            <h3>1. Ruang Lingkup</h3>
+            <p>Kebijakan ini menjelaskan data yang diproses ketika Anda mengirim laporan melalui Pusat Laporan dan ketika nomor tiket digunakan untuk memantau status. Pusat Laporan merupakan layanan independen, bukan situs atau kanal resmi OJK maupun instansi pemerintah.</p>
+
+            <h3>2. Data yang Anda Berikan</h3>
+            <p>Formulir dapat memproses nama lengkap, nomor WhatsApp, alamat email jika diisi, kategori laporan, judul laporan, tanggal kejadian, lokasi kejadian, kronologi, serta gambar bukti yang Anda lampirkan.</p>
+            <p>Lampiran yang diterima berupa JPG, PNG, atau WEBP. Maksimal lima gambar dapat dikirimkan, dengan batas ukuran satu megabita untuk setiap gambar.</p>
+
+            <h3>3. Data Teknis yang Dicatat</h3>
+            <p>Saat laporan dikirim, sistem mencatat alamat IP koneksi yang diterima Cloudflare, waktu laporan, perkiraan negara, wilayah, kota, kode pos, organisasi penyedia jaringan, nomor ASN, zona waktu, dan User-Agent.</p>
+            <p>Informasi browser, sistem operasi, jenis perangkat, merek, serta model perangkat dapat diproses apabila tersedia dari browser atau informasi koneksi. Model perangkat tidak selalu dapat diidentifikasi pada setiap browser.</p>
+            <p>Lokasi yang berasal dari alamat IP merupakan perkiraan lokasi jaringan. Informasi tersebut bukan alamat jalan, rumah, atau posisi GPS yang presisi.</p>
+
+            <h3>4. Penggunaan Data</h3>
+            <p>Data laporan digunakan untuk menerima dan mengelola laporan, menampilkan ringkasan status melalui nomor tiket, serta memungkinkan petugas memeriksa laporan, memperbarui status, dan mengirim tanggapan.</p>
+
+            <h3>5. Pembatasan Akses</h3>
+            <p>Informasi IP, kontak pelapor, informasi perangkat, dan bukti lampiran hanya tersedia melalui endpoint admin yang memerlukan sesi akses administrator. Halaman pencarian publik tidak mengembalikan alamat IP, informasi kontak, User-Agent, maupun lampiran.</p>
+            <p>Halaman publik hanya menampilkan ringkasan laporan, status, riwayat perubahan status, dan tanggapan petugas yang tersedia.</p>
+
+            <h3>6. Kerahasiaan Nomor Tiket</h3>
+            <p>Nomor tiket merupakan kunci untuk membuka ringkasan status laporan. Simpan nomor tiket secara pribadi dan bagikan hanya kepada pihak yang Anda percaya. Siapa pun yang mengetahui nomor tiket dapat mencoba mengakses ringkasan status publik yang terkait.</p>
+
+            <h3>7. Keamanan Akun dan Bukti</h3>
+            <p>Jangan memasukkan kata sandi, PIN, kode OTP, atau kredensial akun ke dalam kronologi maupun gambar bukti. Tutupi informasi rahasia yang tidak diperlukan sebelum mengunggah bukti.</p>
+
+            <h3>8. Informasi yang Belum Dijelaskan</h3>
+            <p>Dokumentasi layanan saat ini belum menetapkan periode penyimpanan data, tata cara permintaan penghapusan data, maupun ketentuan pembagian data kepada pihak ketiga. Rincian tersebut belum dapat dipastikan dari dokumentasi yang tersedia.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -193,8 +217,8 @@
       <div class="container">
         <h2 class="section-title text-center">Akses Layanan</h2>
         <div class="guest-index-contact-list mx-auto">
-          <a class="guest-index-contact-link" href="/form"><span class="guest-index-contact-icon"><i class="bi bi-telephone" aria-hidden="true"></i></span><span><strong>Lapor Sekarang</strong><small>Kirim informasi dan bukti pendukung</small></span><i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i></a>
-          <a class="guest-index-contact-link" href="/status"><span class="guest-index-contact-icon"><i class="bi bi-envelope-paper" aria-hidden="true"></i></span><span><strong>Cek Laporan</strong><small>Pantau status dengan nomor tiket</small></span><i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i></a>
+          <a class="guest-index-contact-link" href="/form"><span class="guest-index-contact-icon"><img src="/media/image_3.png" width="36" height="36" alt="" loading="lazy"></span><span><strong>Lapor Sekarang</strong><small>Kirim informasi dan bukti pendukung</small></span><i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i></a>
+          <a class="guest-index-contact-link" href="/status"><span class="guest-index-contact-icon"><img src="/media/image_4.png" width="36" height="36" alt="" loading="lazy"></span><span><strong>Cek Laporan</strong><small>Pantau status dengan nomor tiket</small></span><i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i></a>
         </div>
         <p class="guest-index-contact-note text-center">Portal ini dikelola secara independen dan bukan bagian dari OJK atau instansi pemerintah.</p>
       </div>
