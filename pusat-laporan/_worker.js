@@ -18,7 +18,7 @@ const REPORT_WINDOW_MS = 15 * 60 * 1000;
 const REPORT_COOLDOWN_MS = 15 * 60 * 1000;
 const ADMIN_SESSION_SECONDS = 8 * 60 * 60;
 const ADMIN_COOKIE = "__Host-pl_admin_session";
-const ASSET_VERSION = "f56904286ff76d2235177e1ba4ff307f61b085af";
+const ASSET_VERSION = "fc4277d7f33653f814bba8738cb82559b7de2474";
 const ASSET_CDN_BASE = "https://cdn.jsdelivr.net/gh/aryaandrayugabali01-hue/lap@"+ASSET_VERSION+"/pusat-laporan";
 
 const SECURITY_HEADERS = {
@@ -94,6 +94,8 @@ async function sha256Hex(value) {
 async function registerFailedAdminLogin(db, ipHash) {
   const now = new Date();
   const nowIso = now.toISOString();
+  const cleanupBefore = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
+  await db.prepare("DELETE FROM admin_login_attempts WHERE window_started_at<? AND (blocked_until IS NULL OR blocked_until<=?)").bind(cleanupBefore, nowIso).run();
   const blockedUntil = new Date(now.getTime() + LOGIN_COOLDOWN_MS).toISOString();
   const windowSeconds = LOGIN_WINDOW_MS / 1000;
   const row = await db.prepare(`
@@ -118,6 +120,8 @@ async function registerFailedAdminLogin(db, ipHash) {
 async function registerReportSubmission(db, ipHash) {
   const now = new Date();
   const nowIso = now.toISOString();
+  const cleanupBefore = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
+  await db.prepare("DELETE FROM report_submission_attempts WHERE window_started_at<?").bind(cleanupBefore).run();
   const blockedUntil = new Date(now.getTime() + REPORT_COOLDOWN_MS).toISOString();
   const windowSeconds = REPORT_WINDOW_MS / 1000;
   const sql = "INSERT INTO report_submission_attempts (ip_hash,attempt_count,window_started_at,blocked_until) VALUES (?,1,?,NULL) " +
