@@ -53,3 +53,102 @@
 .guest-index-hubungi-section {
     background: #fff1f1;
 }
+
+
+/* Homepage layout aligned to the supplied mobile reference. */
+:root{
+  --report-maroon:#850914;
+  --report-red:#a20d1a;
+  --report-blush:#fff3f5;
+  --report-pink:#fbe3e8;
+  --report-ink:#26191a;
+  --report-muted:#695b5d;
+}
+.guest-index-hero-section{
+  display:flex;
+  align-items:flex-start;
+  min-height:390px;
+  padding:28px 14px 20px;
+  background-image:linear-gradient(180deg,rgba(255,247,248,.94) 0%,rgba(255,244,246,.88) 56%,rgba(255,240,243,.18) 100%),url('../media/image_5.jpg?v=52274ce');
+  background-size:cover;
+  background-position:center bottom;
+}
+.guest-index-hero-section>.container{width:100%;max-width:1120px}
+.guest-index-hero-content{width:100%;max-width:900px;margin:0 auto;transform:none;padding:0}
+.guest-index-kicker{display:inline-flex;align-items:center;margin:0 0 12px;padding:7px 12px;border:1px solid rgba(133,9,20,.14);border-radius:999px;background:rgba(255,255,255,.78);color:var(--report-maroon);font-size:.69rem;font-weight:800;letter-spacing:.08em}
+.guest-index-hero-title{max-width:850px;margin:0 auto;color:#75070f;font-size:clamp(2rem,5.1vw,3.15rem);line-height:1.08;letter-spacing:-.035em}
+.guest-index-hero-content p.lead{max-width:690px;color:#342729;font-size:1.05rem;line-height:1.45}
+.guest-index-hero-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:18px}
+.guest-index-hero-cta-btn,.guest-index-check-btn{display:inline-flex;align-items:center;justify-content:center;min-width:154px;min-height:44px;padding:10px 18px;border-radius:9px;font-size:1rem;font-weight:750}
+.guest-index-hero-cta-btn{background:var(--report-maroon);border-color:var(--report-maroon);color:#fff}
+.guest-index-hero-cta-btn:hover,.guest-index-hero-cta-btn:focus{background:#69050d;border-color:#69050d;color:#fff}
+.guest-index-check-btn{border:1.5px solid var(--report-maroon);background:rgba(255,255,255,.86);color:var(--report-maroon)}
+.guest-index-check-btn:hover,.guest-index-check-btn:focus{background:#fff0f2;border-color:#69050d;color:#69050d}
+.guest-index-hero-disclaimer{margin:14px auto 0!important;color:#66575a;font-size:.76rem;line-height:1.35}
+.guest-index-langkah-section{padding:15px 0 12px;background:var(--report-pink)}
+.guest-index-langkah-section>.container{max-width:1120px;padding-right:18px;padding-left:18px}
+.guest-index-section-heading{margin-bottom:14px}
+.guest-index-langkah-section .section-title,.guest-index-tentang-section .section-title,.guest-index-privasi-section .section-title,.guest-index-faq-section .section-title,.guest-index-hubungi-section .section-title{margin:0 0 17px;color:#72070f;font-size:1.55rem;font-weight:800;line-height:1.2}
+.guest-index-langkah-section .section-title{letter-spacing:.035em}
+.guest-index-steps-grid{row-gap:12px!important}
+.guest-index-langkah-section .step-box{min-height:92px;padding:34px 14px 10px;border:1px solid rgba(133,9,20,.04);border-radius:14px;background:#fff;box-shadow:0 3px 12px rgba(69,15,22,.06)}
+.guest-index-langkah-section .step-number{top:8px;width:43px;height:23px;border-radius:50%;background:var(--report-maroon);font-size:.87rem;line-height:1;box-shadow:0 2px 5px rgba(0,0,0,.18)}
+.guest-index-langkah-section .step-icon{margin:0;color:var(--report-maroon);font-size:1.35rem;line-height:1.2}
+.guest-index-langkah-section .step-box h3{margin:5px 0 0;font-size:1rem;font-weight:650;line-height:1.25;color:#21191a}
+.guest-index-langkah-section .step-box p{display:none}
+.guest-index-tentang-section{padding:16px 0 22px;background:#fff}
+.guest-index-tentang-section>.container,.guest-index-privasi-section>.container,.guest-index-faq-section>.container,.guest-index-hubungi-section>.container{max-width:1120px;padding-right:22px;padding-left:22px}
+.guest-index-tentang-section .section-title{margin-bottom:13px}
+.guest-index-accordion{max-width:900px;overflow:hidden;border:1px solid #eee;border-radius:13px;background:#fff;box-shadow:0 2px 10px rgba(25,13,15,.045)}
+.guest-index-accordion .accordion-item{border:0;border-bottom:1px solid #ededed}
+.guest-index-accordion .accordion-item:last-child{border-bottom:0}
+.guest-index-accordion .accordion-button{min-height:49px;padding:12px 16px;background:#fff;color:#21191a;font-size:.91rem;font-weight:650;line-height:1.35;box-shadow:none}
+.guest-index-accordion .accordion-button:not(.collapsed){background:#fff8f9;color:var(--report-maroon)}
+.guest-index-accordion .accordion-button:focus{box-shadow:inset 0 0 0 2px rgba(133,9,20,.12)}
+.guest-index-accordion .accordion-body{padding:3px 16px 15px;color:#514649;font-size:.88rem;line-height:1.55}
+.guest-index-privasi-section{padding:17px 0 20px;background:#fff3f5}
+.guest-index-privasi-section .section-title{margin-bottom:14px}
+.guest-index-privasi-content{display:grid;gap:12px;max-width:900px;max-height:none;overflow:visible;padding:0;background:transparent;border-radius:0;box-shadow:none}
+.guest-index-privacy-summary,.guest-index-privacy-detail{border:1px solid rgba(133,9,20,.06);border-radius:14px;background:#fff;box-shadow:0 2px 9px rgba(40,13,18,.045)}
+.guest-index-privacy-summary{display:flex;align-items:center;gap:14px;min-height:82px;padding:14px 17px}
+.guest-index-privacy-icon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;color:var(--report-maroon);font-size:2rem}
+.guest-index-privacy-summary h3,.guest-index-privacy-detail h3{margin:0 0 4px;color:#22191a;font-size:.98rem;font-weight:750}
+.guest-index-privacy-summary p{color:#65585a;font-size:.8rem;line-height:1.4}
+.guest-index-privacy-detail{padding:16px 18px}
+.guest-index-privacy-detail p{margin:0 0 10px;color:#5a4d4f;font-size:.8rem;line-height:1.55}
+.guest-index-faq-section{padding:18px 0 22px;background:#fff}
+.guest-index-faq-section .section-title{margin-bottom:13px}
+.guest-index-faq-list{max-width:940px}
+.guest-index-hubungi-section{padding:19px 0 22px;background:#fff2f4}
+.guest-index-hubungi-section .section-title{margin-bottom:14px}
+.guest-index-contact-list{display:grid;gap:9px;max-width:760px}
+.guest-index-contact-link{display:flex;align-items:center;gap:13px;min-height:62px;padding:9px 13px;border:1px solid rgba(133,9,20,.07);border-radius:13px;background:#fff;color:#26191a;text-decoration:none;box-shadow:0 2px 8px rgba(40,13,18,.04)}
+.guest-index-contact-link:hover,.guest-index-contact-link:focus{border-color:rgba(133,9,20,.28);color:var(--report-maroon);background:#fff}
+.guest-index-contact-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:var(--report-maroon);color:#fff;font-size:1.1rem}
+.guest-index-contact-link strong,.guest-index-contact-link small{display:block}
+.guest-index-contact-link strong{font-size:.92rem;font-weight:750}
+.guest-index-contact-link small{margin-top:2px;color:#76696b;font-size:.76rem}
+.guest-index-contact-note{margin:13px auto 0;color:#6f6062;font-size:.74rem}
+body:has(.guest-index-hero-section) footer{padding:19px 12px!important;background:linear-gradient(110deg,#970916,#78050e);color:#fff}
+body:has(.guest-index-hero-section) footer p{line-height:1.45}
+@media(max-width:767.98px){
+ .guest-index-hero-section{min-height:385px;padding:28px 10px 18px;background-position:center bottom}
+ .guest-index-hero-title{font-size:clamp(1.9rem,7.3vw,2.45rem)}
+ .guest-index-hero-content p.lead{font-size:.96rem;margin-top:12px!important}
+ .guest-index-hero-actions{gap:9px;margin-top:15px}
+ .guest-index-hero-cta-btn,.guest-index-check-btn{min-width:132px;min-height:42px;padding:9px 13px;font-size:.92rem}
+ .guest-index-hero-disclaimer{max-width:420px;font-size:.69rem}
+ .guest-index-langkah-section .col-md-4{width:100%}
+ .guest-index-tentang-section>.container,.guest-index-privasi-section>.container,.guest-index-faq-section>.container,.guest-index-hubungi-section>.container{padding-right:18px;padding-left:18px}
+ .guest-index-accordion .accordion-button{min-height:47px;padding:11px 13px;font-size:.86rem}
+ .guest-index-accordion .accordion-body{font-size:.83rem}
+}
+@media(min-width:768px){
+ .guest-index-hero-section{min-height:460px;padding-top:42px}
+ .guest-index-langkah-section{padding:25px 0}
+ .guest-index-langkah-section .step-box{min-height:132px;padding-top:48px}
+ .guest-index-langkah-section .step-number{top:12px;width:46px;height:26px}
+ .guest-index-langkah-section .step-icon{font-size:1.55rem}
+ .guest-index-langkah-section .step-box h3{font-size:1.05rem}
+ .guest-index-tentang-section,.guest-index-privasi-section,.guest-index-faq-section,.guest-index-hubungi-section{padding-top:28px;padding-bottom:30px}
+}
