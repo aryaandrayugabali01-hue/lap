@@ -158,8 +158,11 @@
             <h3>7. Keamanan Akun dan Bukti</h3>
             <p>Jangan memasukkan kata sandi, PIN, kode OTP, atau kredensial akun ke dalam kronologi maupun gambar bukti. Tutupi informasi rahasia yang tidak diperlukan sebelum mengunggah bukti.</p>
 
-            <h3>8. Informasi yang Belum Dijelaskan</h3>
-            <p>Dokumentasi layanan saat ini belum menetapkan periode penyimpanan data, tata cara permintaan penghapusan data, maupun ketentuan pembagian data kepada pihak ketiga. Rincian tersebut belum dapat dipastikan dari dokumentasi yang tersedia.</p>
+            <h3>8. Infrastruktur dan Penyedia Layanan</h3>
+            <p>Permintaan aplikasi dan penyimpanan laporan berjalan pada Cloudflare Workers dan Cloudflare D1. Isi formulir dikirim ke Worker dan disimpan pada basis data D1. Untuk menampilkan halaman, Worker mengambil file antarmuka seperti CSS, JavaScript, font, dan gambar dari rilis repositori melalui CDN jsDelivr. Pengambilan aset tersebut terpisah dari pengiriman isi formulir; alur aplikasi tidak meneruskan isi laporan ke CDN aset.</p>
+
+            <h3>9. Masa Simpan dan Permintaan Penghapusan</h3>
+            <p>Pengelola belum menetapkan masa simpan data laporan dan prosedur resmi untuk permintaan akses, koreksi, atau penghapusan data. Ketentuan tersebut akan dipublikasikan setelah kebijakan retensi dan kanal permintaan ditetapkan. Pelapor sebaiknya menyampaikan hanya data yang relevan dan tidak menyertakan rahasia autentikasi atau data yang tidak diperlukan.</p>
           </div>
         </div>
       </div>
