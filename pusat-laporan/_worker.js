@@ -214,7 +214,7 @@ async function handleApi(request, env, url) {
         (id,ticket,full_name,phone,email,category,title,incident_date,incident_location,description,status,
          ip_address,country,region,city,postal_code,as_organization,asn,timezone,user_agent,device_type,device_brand,device_model,
          os_name,browser_name,device_platform,device_platform_version,device_source,created_at,updated_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,'Baru',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+        VALUES (?,?,?,?,?,?,?,?,?,?,'Baru',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
         .bind(id,ticket,fullName,phone,email || null,category,title,incidentDate || null,incidentLocation || null,description,
           ip,geo.country || null,geo.region || null,geo.city || null,geo.postalCode || null,geo.asOrganization || null,geo.asn,geo.timezone || null,
           userAgent || null,device.type,device.brand || null,device.model || null,device.osName,device.browser,device.platform || null,
