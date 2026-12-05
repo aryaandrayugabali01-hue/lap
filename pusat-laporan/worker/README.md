@@ -43,3 +43,10 @@ IP address, contact details, device data and attachments are admin-only. Public 
 Apply `schema.sql` to the dedicated D1 database before enabling the API. The current production D1 schema has been created and checked.
 
 The portal is an independent reporting tool, not an official OJK or government website. A report does not itself freeze an account, stop a transaction or guarantee recovery of funds.
+
+
+## Login protection
+
+- Up to five failed login attempts are permitted per source IP within 15 minutes.
+- The source IP is SHA-256 hashed before it is stored in `admin_login_attempts`.
+- After the fifth failed attempt, new login attempts from that IP are blocked for 15 minutes.

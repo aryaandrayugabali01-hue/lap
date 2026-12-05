@@ -9,11 +9,24 @@ const ALLOWED_CATEGORIES = [
 ];
 const MAX_IMAGE_BYTES = 1000000;
 const MAX_IMAGES = 5;
+const MAX_TOTAL_IMAGE_BYTES = MAX_IMAGE_BYTES * MAX_IMAGES;
+const LOGIN_MAX_ATTEMPTS = 5;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_COOLDOWN_MS = 15 * 60 * 1000;
 
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers }
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer",
+      "X-Frame-Options": "DENY",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Cross-Origin-Opener-Policy": "same-origin",
+      ...headers
+    }
   });
 }
 function error(message, status = 400) { return json({ error: message }, status); }
@@ -46,6 +59,25 @@ function hexToBytes(value) {
 async function sha256Hex(value) {
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
   return [...digest].map(v => v.toString(16).padStart(2, "0")).join("");
+}
+async function registerFailedAdminLogin(db, ipHash) {
+  const now = new Date();
+  const nowIso = now.toISOString();
+  const existing = await db.prepare("SELECT attempt_count,window_started_at FROM admin_login_attempts WHERE ip_hash=?").bind(ipHash).first();
+  const withinWindow = existing && (now.getTime() - Date.parse(existing.window_started_at)) < LOGIN_WINDOW_MS;
+  const attempts = withinWindow ? Number(existing.attempt_count) + 1 : 1;
+  const windowStartedAt = withinWindow ? existing.window_started_at : nowIso;
+  const blockedUntil = attempts >= LOGIN_MAX_ATTEMPTS ? new Date(now.getTime() + LOGIN_COOLDOWN_MS).toISOString() : null;
+  await db.prepare("INSERT INTO admin_login_attempts (ip_hash,attempt_count,window_started_at,blocked_until) VALUES (?,?,?,?) ON CONFLICT(ip_hash) DO UPDATE SET attempt_count=excluded.attempt_count,window_started_at=excluded.window_started_at,blocked_until=excluded.blocked_until").bind(ipHash,attempts,windowStartedAt,blockedUntil).run();
+  return blockedUntil;
+}
+function isSafeAssetPath(path) {
+  try {
+    return path.split("/").every(segment => {
+      const decoded = decodeURIComponent(segment);
+      return decoded !== "." && decoded !== ".." && !decoded.includes("/") && !decoded.includes(String.fromCharCode(92)) && !/[\u0000-\u001f]/.test(decoded);
+    });
+  } catch { return false; }
 }
 async function createAdminToken(db) {
   const token = randomHex(32);
@@ -137,7 +169,10 @@ function parseDevice(userAgent, deviceInfo, request) {
 }
 function validImageBytes(type, bytes) {
   if (type === "image/jpeg") return bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-  if (type === "image/png") return bytes.length > 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+  if (type === "image/png") {
+    const signature = [0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a];
+    return bytes.length >= signature.length && signature.every((value,index) => bytes[index] === value);
+  }
   if (type === "image/webp") return bytes.length > 12 && String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
   return false;
 }
@@ -171,6 +206,8 @@ async function handleApi(request, env, url) {
   }
 
   if (method === "POST" && path === "/api/reports") {
+    const declaredLength = Number(request.headers.get("Content-Length") || 0);
+    if (declaredLength > MAX_TOTAL_IMAGE_BYTES + 32768) return error("Ukuran total pengiriman terlalu besar. Maksimal 5 MB untuk seluruh gambar.", 413);
     let form;
     try { form = await request.formData(); } catch { return error("Formulir tidak dapat dibaca."); }
     const fullName = clean(form.get("full_name"), 120);
@@ -189,6 +226,8 @@ async function handleApi(request, env, url) {
 
     const files = form.getAll("evidence").filter(f => f && typeof f.arrayBuffer === "function" && f.size > 0);
     if (files.length > MAX_IMAGES) return error("Maksimal 5 gambar dapat dilampirkan.");
+    const totalImageBytes = files.reduce((total,file) => total + file.size, 0);
+    if (totalImageBytes > MAX_TOTAL_IMAGE_BYTES) return error("Ukuran gabungan seluruh gambar maksimal 5 MB.");
     const validatedFiles = [];
     for (const file of files) {
       if (file.size > MAX_IMAGE_BYTES) return error("Setiap gambar maksimal 1 MB.");
@@ -255,9 +294,21 @@ async function handleApi(request, env, url) {
     const supplied = clean(body.password, 512);
     const expectedHashValue = env.ADMIN_PASSWORD_HASH || "";
     if (!/^[a-f0-9]{64}$/i.test(expectedHashValue)) return error("Kredensial admin belum dikonfigurasi di Cloudflare.", 503);
+    const ip = clean(request.headers.get("CF-Connecting-IP"), 64) || "unknown";
+    const ipHash = await sha256Hex("pusat-laporan-admin-login:" + ip);
+    const lock = await db.prepare("SELECT blocked_until FROM admin_login_attempts WHERE ip_hash=?").bind(ipHash).first();
+    if (lock?.blocked_until && Date.parse(lock.blocked_until) > Date.now()) {
+      const retryAfter = Math.max(1, Math.ceil((Date.parse(lock.blocked_until) - Date.now()) / 1000));
+      return json({ error: "Terlalu banyak percobaan login. Coba kembali setelah 15 menit." }, 429, { "Retry-After": String(retryAfter) });
+    }
     const suppliedHash = hexToBytes(await sha256Hex(supplied));
     const expectedHash = hexToBytes(expectedHashValue);
-    if (!constantTimeEqual(suppliedHash, expectedHash)) return error("Kunci akses admin salah.", 401);
+    if (!constantTimeEqual(suppliedHash, expectedHash)) {
+      const blockedUntil = await registerFailedAdminLogin(db, ipHash);
+      if (blockedUntil) return json({ error: "Batas percobaan login tercapai. Coba kembali setelah 15 menit." }, 429, { "Retry-After": "900" });
+      return error("Kunci akses admin salah.", 401);
+    }
+    await db.prepare("DELETE FROM admin_login_attempts WHERE ip_hash=?").bind(ipHash).run();
     const session = await createAdminToken(db);
     return json({ token: session.token, expires_at: session.expires_at });
   }
@@ -368,7 +419,7 @@ export default {
     };
     const targetPath = routes[url.pathname] || url.pathname;
     if (env.ASSETS) return env.ASSETS.fetch(new Request(new URL(targetPath, request.url), request));
-    if (!/^\/(user|admin)\//.test(targetPath)) return new Response("Not found", { status: 404 });
+    if (!/^\/(user|admin)\//.test(targetPath) || !isSafeAssetPath(targetPath)) return new Response("Not found", { status: 404 });
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
     const isAdminAsset = targetPath.startsWith("/admin/");
     const cacheKey = new Request(new URL(targetPath, request.url).toString(), { method: "GET" });
@@ -390,6 +441,9 @@ export default {
     headers.set("Content-Type", mime);
     headers.set("X-Content-Type-Options", "nosniff");
     headers.set("Referrer-Policy", "no-referrer");
+    headers.set("X-Frame-Options", "DENY");
+    headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    headers.set("Cross-Origin-Opener-Policy", "same-origin");
     headers.set("Cache-Control", isAdminAsset ? "private, no-store" : "public, max-age=300, stale-while-revalidate=86400");
     const response = new Response(upstream.body, { status: 200, headers });
     if (!isAdminAsset) {
