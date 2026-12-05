@@ -13,6 +13,8 @@ const MAX_TOTAL_IMAGE_BYTES = MAX_IMAGE_BYTES * MAX_IMAGES;
 const LOGIN_MAX_ATTEMPTS = 5;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_COOLDOWN_MS = 15 * 60 * 1000;
+const ASSET_VERSION = "52274ce62ca83ba0d664f811febe33d2975326dd";
+const ASSET_CDN_BASE = "https://cdn.jsdelivr.net/gh/aryaandrayugabali01-hue/lap@"+ASSET_VERSION+"/pusat-laporan";
 
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
@@ -450,20 +452,31 @@ export default {
     if (!/^\/(user|admin)\//.test(targetPath) || !isSafeAssetPath(targetPath)) return new Response("Not found", { status: 404 });
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
     const isAdminAsset = targetPath.startsWith("/admin/");
-    const cacheKey = new Request(new URL(targetPath, request.url).toString(), { method: "GET" });
+    const extension = targetPath.split(".").pop().toLowerCase();
+    const isHtmlAsset = extension === "html";
+    const cacheUrl = new URL(targetPath, request.url);
+    cacheUrl.search = "";
+    cacheUrl.searchParams.set("__asset_version", ASSET_VERSION);
+    const cacheKey = new Request(cacheUrl.toString(), { method: "GET" });
     const cache = caches.default;
-    if (!isAdminAsset) {
+    const shouldCache = !isAdminAsset && !isHtmlAsset;
+    if (shouldCache) {
       const cached = await cache.match(cacheKey);
       if (cached) return request.method === "HEAD" ? new Response(null, { status: cached.status, headers: cached.headers }) : cached;
     }
-    const rawUrl = "https://raw.githubusercontent.com/aryaandrayugabali01-hue/lap/main/pusat-laporan" + targetPath;
-    const upstream = await fetch(rawUrl, { headers: { "Accept": "*/*" } });
+
+    const cdnUrl = ASSET_CDN_BASE + targetPath;
+    let upstream = await fetch(cdnUrl, { headers: { "Accept": "*/*" } });
+    if (!upstream.ok) {
+      const fallbackUrl = "https://raw.githubusercontent.com/aryaandrayugabali01-hue/lap/" + ASSET_VERSION + "/pusat-laporan" + targetPath;
+      upstream = await fetch(fallbackUrl, { headers: { "Accept": "*/*" } });
+    }
     if (!upstream.ok) return new Response("Asset tidak ditemukan", { status: upstream.status === 404 ? 404 : 502 });
-    const extension = targetPath.split(".").pop().toLowerCase();
+
     const mime = ({
       html:"text/html; charset=utf-8", css:"text/css; charset=utf-8", js:"text/javascript; charset=utf-8",
       woff2:"font/woff2", woff:"font/woff", eot:"application/vnd.ms-fontobject", ttf:"font/ttf",
-      png:"image/png", jpg:"image/jpeg", jpeg:"image/jpeg", webp:"image/webp", ico:"image/x-icon"
+      png:"image/png", jpg:"image/jpeg", jpeg:"image/jpeg", webp:"image/webp", ico:"image/x-icon", svg:"image/svg+xml"
     })[extension] || "application/octet-stream";
     const headers = new Headers(upstream.headers);
     headers.set("Content-Type", mime);
@@ -472,9 +485,9 @@ export default {
     headers.set("X-Frame-Options", "DENY");
     headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     headers.set("Cross-Origin-Opener-Policy", "same-origin");
-    headers.set("Cache-Control", isAdminAsset ? "private, no-store" : "public, max-age=300, stale-while-revalidate=86400");
+    headers.set("Cache-Control", isAdminAsset ? "private, no-store" : isHtmlAsset ? "no-cache, must-revalidate" : "public, max-age=31536000, immutable");
     const response = new Response(upstream.body, { status: 200, headers });
-    if (!isAdminAsset) {
+    if (shouldCache) {
       try { ctx?.waitUntil(cache.put(cacheKey, response.clone())); } catch {}
     }
     return request.method === "HEAD" ? new Response(null, { status: response.status, headers: response.headers }) : response;
