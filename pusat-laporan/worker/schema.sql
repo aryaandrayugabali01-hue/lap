@@ -69,3 +69,17 @@ CREATE TABLE IF NOT EXISTS report_responses (
   FOREIGN KEY(report_id) REFERENCES reports(id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS idx_responses_report ON report_responses(report_id, created_at);
+
+CREATE TABLE IF NOT EXISTS admin_settings (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  password_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS admin_sessions (
+  token_hash TEXT PRIMARY KEY,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_admin_sessions_expiry ON admin_sessions(expires_at);
