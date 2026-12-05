@@ -18,7 +18,7 @@ const REPORT_WINDOW_MS = 15 * 60 * 1000;
 const REPORT_COOLDOWN_MS = 15 * 60 * 1000;
 const ADMIN_SESSION_SECONDS = 8 * 60 * 60;
 const ADMIN_COOKIE = "__Host-pl_admin_session";
-const ASSET_VERSION = "fc4277d7f33653f814bba8738cb82559b7de2474";
+const ASSET_VERSION = "135a6f52a74c308bfaa6fcd86d22e0a2963ff815";
 const ASSET_CDN_BASE = "https://cdn.jsdelivr.net/gh/aryaandrayugabali01-hue/lap@"+ASSET_VERSION+"/pusat-laporan";
 
 const SECURITY_HEADERS = {
@@ -298,8 +298,19 @@ async function handleApi(request, env, url) {
     const incidentDate = clean(form.get("incident_date"), 20);
     const incidentLocation = clean(form.get("incident_location"), 180);
     const description = clean(form.get("description"), 10000);
-    if (!fullName || !phone || !title || description.length < 20 || !ALLOWED_CATEGORIES.includes(category)) {
-      return error("Periksa kembali nama, nomor WhatsApp, kategori, judul, dan kronologi laporan.");
+    const phoneDigits = phone.replace(/\D/g, "");
+    const incidentDateTimestamp = incidentDate ? Date.parse(incidentDate + "T00:00:00.000Z") : NaN;
+    const validIncidentDate = !incidentDate || (
+      /^\d{4}-\d{2}-\d{2}$/.test(incidentDate) &&
+      Number.isFinite(incidentDateTimestamp) &&
+      new Date(incidentDateTimestamp).toISOString().slice(0, 10) === incidentDate
+    );
+    if (!/^[0-9+(). -]{7,30}$/.test(phone) || phoneDigits.length < 7 || phoneDigits.length > 20) {
+      return error("Format nomor WhatsApp tidak valid. Masukkan 7 sampai 20 digit angka.");
+    }
+    if (!validIncidentDate) return error("Tanggal kejadian tidak valid.");
+    if (!fullName || !title || description.length < 20 || !ALLOWED_CATEGORIES.includes(category)) {
+      return error("Periksa kembali nama, kategori, judul, dan kronologi laporan.");
     }
     if (form.get("consent") !== "yes") return error("Persetujuan pemrosesan data wajib diberikan.");
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return error("Format email tidak valid.");
@@ -381,6 +392,7 @@ async function handleApi(request, env, url) {
     if (!isSameOriginRequest(request, url)) return error("Asal permintaan tidak sah.", 403);
     let body;
     try { body = await request.json(); } catch { return error("Permintaan login tidak valid."); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return error("Permintaan login tidak valid.");
     const supplied = clean(body.id, 128);
     const expectedHashValue = env.ADMIN_ACCESS_ID_HASH || "";
     if (!/^[a-f0-9]{64}$/i.test(expectedHashValue)) return error("ID admin belum dikonfigurasi di Cloudflare.", 503);
@@ -465,6 +477,7 @@ async function handleApi(request, env, url) {
       const id = reportMatch[1];
       let body;
       try { body = await request.json(); } catch { return error("Data perubahan tidak valid."); }
+      if (!body || typeof body !== "object" || Array.isArray(body)) return error("Data perubahan tidak valid.");
       const current = await db.prepare("SELECT id,status FROM reports WHERE id=?").bind(id).first();
       if (!current) return error("Laporan tidak ditemukan.", 404);
       const nextStatus = clean(body.status, 40);
@@ -476,7 +489,7 @@ async function handleApi(request, env, url) {
       if (nextStatus && nextStatus !== current.status) {
         statements.push(db.prepare("UPDATE reports SET status=?,updated_at=? WHERE id=?").bind(nextStatus,now,id));
         statements.push(db.prepare("INSERT INTO report_status_history (id,report_id,status,note,actor,created_at) VALUES (?,?,?,?,?,?)")
-          .bind(crypto.randomUUID(),id,nextStatus,response || "Status laporan diperbarui oleh petugas.","admin",now));
+          .bind(crypto.randomUUID(),id,nextStatus,"Status laporan diperbarui oleh petugas.","admin",now));
       } else if (nextStatus) {
         statements.push(db.prepare("UPDATE reports SET updated_at=? WHERE id=?").bind(now,id));
       }
@@ -510,15 +523,20 @@ export default {
       "/status": "/user/status.html",
       "/status/": "/user/status.html",
       "/admin": "/admin/index.html",
-      "/admin/": "/admin/index.html"
+      "/admin/": "/admin/index.html",
+      "/user": "/index.html",
+      "/user/": "/index.html",
+      "/user/index.html": "/index.html"
     };
     const targetPath = routes[url.pathname] || url.pathname;
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return new Response("Method not allowed", { status: 405, headers: { "Allow": "GET, HEAD" } });
+    }
     if (env.ASSETS) return withSecurityHeaders(await env.ASSETS.fetch(new Request(new URL(targetPath, request.url), request)));
     const isRootPortalAsset = targetPath === "/index.html" || /^\/(css|js|fonts|media)\//.test(targetPath);
     if ((!/^\/(user|admin)\//.test(targetPath) && !isRootPortalAsset) || !isSafeAssetPath(targetPath)) {
       return new Response("Not found", { status: 404 });
     }
-    if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
     const isAdminAsset = targetPath.startsWith("/admin/");
     const extension = targetPath.split(".").pop().toLowerCase();
     const isHtmlAsset = extension === "html";
