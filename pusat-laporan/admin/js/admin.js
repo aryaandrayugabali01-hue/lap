@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   return data;
  }
  function setLoggedIn(value){loginView.classList.toggle("d-none",value);dashboard.classList.toggle("d-none",!value);account.classList.toggle("d-none",!value);}
- function logout(){token="";sessionStorage.removeItem("pl_admin_token");selectedId=null;setLoggedIn(false);$("admin-password").value="";}
+ function logout(){const oldToken=token;if(oldToken){fetch("/api/admin/logout",{method:"POST",headers:{"Authorization":"Bearer "+oldToken}}).catch(()=>{});}token="";sessionStorage.removeItem("pl_admin_token");selectedId=null;setLoggedIn(false);$("admin-password").value="";}
  async function login(secret){
   const data=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({password:secret}),cache:"no-store"}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Autentikasi gagal.");return j;});
   token=data.token;sessionStorage.setItem("pl_admin_token",token);setLoggedIn(true);await loadReports();
