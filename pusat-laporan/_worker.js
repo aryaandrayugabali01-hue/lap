@@ -249,23 +249,24 @@ async function handleApi(request, env, url) {
     const now = new Date().toISOString();
 
     try {
-      await db.prepare(`INSERT INTO reports
-        (id,ticket,full_name,phone,email,category,title,incident_date,incident_location,description,status,
-         ip_address,country,region,city,postal_code,as_organization,asn,timezone,user_agent,device_type,device_brand,device_model,
-         os_name,browser_name,device_platform,device_platform_version,device_source,created_at,updated_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,'Baru',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
-        .bind(id,ticket,fullName,phone,email || null,category,title,incidentDate || null,incidentLocation || null,description,
-          ip,geo.country || null,geo.region || null,geo.city || null,geo.postalCode || null,geo.asOrganization || null,geo.asn,geo.timezone || null,
-          userAgent || null,device.type,device.brand || null,device.model || null,device.osName,device.browser,device.platform || null,
-          device.platformVersion || null,device.source,now,now).run();
-
-      await db.prepare("INSERT INTO report_status_history (id,report_id,status,note,actor,created_at) VALUES (?,?,?,?,?,?)")
-        .bind(crypto.randomUUID(),id,"Baru","Laporan berhasil diterima oleh sistem.","system",now).run();
-
+      const statements = [
+        db.prepare(`INSERT INTO reports
+          (id,ticket,full_name,phone,email,category,title,incident_date,incident_location,description,status,
+           ip_address,country,region,city,postal_code,as_organization,asn,timezone,user_agent,device_type,device_brand,device_model,
+           os_name,browser_name,device_platform,device_platform_version,device_source,created_at,updated_at)
+          VALUES (?,?,?,?,?,?,?,?,?,?,'Baru',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+          .bind(id,ticket,fullName,phone,email || null,category,title,incidentDate || null,incidentLocation || null,description,
+            ip,geo.country || null,geo.region || null,geo.city || null,geo.postalCode || null,geo.asOrganization || null,geo.asn,geo.timezone || null,
+            userAgent || null,device.type,device.brand || null,device.model || null,device.osName,device.browser,device.platform || null,
+            device.platformVersion || null,device.source,now,now),
+        db.prepare("INSERT INTO report_status_history (id,report_id,status,note,actor,created_at) VALUES (?,?,?,?,?,?)")
+          .bind(crypto.randomUUID(),id,"Baru","Laporan berhasil diterima oleh sistem.","system",now)
+      ];
       for (const file of validatedFiles) {
-        await db.prepare("INSERT INTO report_attachments (id,report_id,original_name,content_type,size_bytes,file_data,created_at) VALUES (?,?,?,?,?,?,?)")
-          .bind(file.id,id,file.name,file.type,file.size,file.bytes,now).run();
+        statements.push(db.prepare("INSERT INTO report_attachments (id,report_id,original_name,content_type,size_bytes,file_data,created_at) VALUES (?,?,?,?,?,?,?)")
+          .bind(file.id,id,file.name,file.type,file.size,file.bytes,now));
       }
+      await db.batch(statements);
       return json({ ok: true, ticket, created_at: now }, 201);
     } catch (err) {
       console.error("report create failed", err);
@@ -380,17 +381,19 @@ async function handleApi(request, env, url) {
       if (nextStatus && !ALLOWED_STATUSES.includes(nextStatus)) return error("Pilihan status tidak valid.");
       if (!nextStatus && !response) return error("Isi perubahan status atau tanggapan.");
       const now = new Date().toISOString();
+      const statements = [];
       if (nextStatus && nextStatus !== current.status) {
-        await db.prepare("UPDATE reports SET status=?,updated_at=? WHERE id=?").bind(nextStatus,now,id).run();
-        await db.prepare("INSERT INTO report_status_history (id,report_id,status,note,actor,created_at) VALUES (?,?,?,?,?,?)")
-          .bind(crypto.randomUUID(),id,nextStatus,response || "Status laporan diperbarui oleh petugas.","admin",now).run();
+        statements.push(db.prepare("UPDATE reports SET status=?,updated_at=? WHERE id=?").bind(nextStatus,now,id));
+        statements.push(db.prepare("INSERT INTO report_status_history (id,report_id,status,note,actor,created_at) VALUES (?,?,?,?,?,?)")
+          .bind(crypto.randomUUID(),id,nextStatus,response || "Status laporan diperbarui oleh petugas.","admin",now));
       } else if (nextStatus) {
-        await db.prepare("UPDATE reports SET updated_at=? WHERE id=?").bind(now,id).run();
+        statements.push(db.prepare("UPDATE reports SET updated_at=? WHERE id=?").bind(now,id));
       }
       if (response) {
-        await db.prepare("INSERT INTO report_responses (id,report_id,message,actor,created_at) VALUES (?,?,?,?,?)")
-          .bind(crypto.randomUUID(),id,response,"admin",now).run();
+        statements.push(db.prepare("INSERT INTO report_responses (id,report_id,message,actor,created_at) VALUES (?,?,?,?,?)")
+          .bind(crypto.randomUUID(),id,response,"admin",now));
       }
+      await db.batch(statements);
       return json({ ok: true, status: nextStatus || current.status, updated_at: now });
     }
   }
