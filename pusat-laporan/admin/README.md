@@ -1,5 +1,12 @@
 # Dashboard Admin
 
-Area khusus pengelolaan laporan: autentikasi admin, daftar laporan masuk, detail laporan, lampiran gambar, metadata IP/lokasi dan perangkat, tanggapan, serta riwayat status.
+Dashboard pengelolaan laporan pada rute `/admin`.
 
-File dashboard admin akan diunggah atau dibangun terpisah dari portal pengguna.
+File aktif:
+- `index.html`
+- `css/admin.css`
+- `js/admin.js`
+
+Dashboard menggunakan CSS dan JavaScript bersama dari folder root untuk navigasi dan library UI. Data pribadi dan lampiran hanya diminta melalui endpoint API admin setelah sesi valid.
+
+Autentikasi memakai ID admin tunggal melalui Worker Secret `ADMIN_ACCESS_ID_HASH`. Tidak ada password admin di halaman maupun repository. Sesi disimpan oleh server melalui cookie HttpOnly, Secure, SameSite=Strict.

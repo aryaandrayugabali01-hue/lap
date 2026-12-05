@@ -1,9 +1,9 @@
-# Portal User
+# Portal Pengguna
 
-Folder ini menampung file halaman publik/pelapor. File sumber offline yang Anda unggah ditempatkan di sini dengan nama dan path aset tetap dipertahankan.
+Halaman aktif:
+- `form.html`: formulir pelaporan pada rute publik `/form`.
+- `status.html`: pelacakan tiket pada rute publik `/status`.
+- `css/app.css`: gaya khusus formulir/status.
+- `js/app.js`, `js/form.js`, dan `js/status.js`: fungsi khusus halaman.
 
-Fitur aplikasi yang direncanakan:
-- Halaman utama dengan menu Buat Laporan dan Cek Status.
-- Formulir laporan berisi input teks, pilihan ganda, dan unggah beberapa gambar.
-- Nomor tiket unik setelah laporan berhasil dikirim.
-- Cek status hanya dengan nomor tiket, menampilkan status dan tanggapan admin.
+Kedua halaman menggunakan aset bersama dari folder root `css/`, `js/`, `fonts/`, dan `media/`. Halaman beranda versi lama di folder ini telah digantikan oleh `../index.html`.

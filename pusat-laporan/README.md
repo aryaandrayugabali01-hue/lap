@@ -2,111 +2,72 @@
 
 Aplikasi independen untuk menerima laporan, menanggapi laporan melalui petugas, dan memungkinkan pelapor memantau status dengan nomor tiket.
 
-## Portal User
+## Rute aplikasi
 
-- Beranda: tombol **Buat Laporan** dan **Cek Status Laporan**.
-- Formulir: identitas pelapor, pilihan kategori, judul, kronologi, tanggal/lokasi, dan unggah hingga 5 gambar.
-- Lampiran: JPG, PNG, WEBP, maksimum 1 MB per gambar.
-- Setelah laporan berhasil disimpan, sistem menerbitkan tiket unik dengan format `RPT-YYYY-[32 karakter acak]`.
-- Cek status hanya meminta nomor tiket. Halaman publik menampilkan status, riwayat status, dan tanggapan petugas.
+| Rute | Fungsi |
+|---|---|
+| `/` | Beranda publik |
+| `/form` | Formulir laporan |
+| `/status` | Pelacakan nomor tiket |
+| `/admin` | Dashboard admin |
+| `/api/health` | Pemeriksaan API dan binding database |
 
-## Dashboard Admin
+Alamat lama `/user`, `/user/`, dan `/user/index.html` diarahkan ke beranda utama agar tidak menampilkan halaman versi lama.
 
-- Login menggunakan secret yang disimpan di Cloudflare Worker.
-- Daftar dan filter laporan masuk.
-- Detail identitas pelapor, kronologi, lampiran, IP yang diterima server, perkiraan lokasi IP, ISP/ASN, dan informasi perangkat yang tersedia.
-- Admin dapat mengubah status dan mengirim tanggapan.
-- Setiap tanggapan dan perubahan status tercatat dalam riwayat.
-- Informasi IP, kontak pelapor, perangkat, dan bukti hanya tersedia di endpoint admin yang membutuhkan sesi.
+## Portal pengguna
 
-## Cloudflare production
+- Formulir mengumpulkan identitas pelapor, nomor WhatsApp, kategori, judul, tanggal/lokasi, kronologi, persetujuan pemrosesan, dan hingga 5 gambar.
+- Nomor WhatsApp menerima angka dan pemisah umum; server memeriksa minimal 7 dan maksimal 20 digit.
+- Tanggal kejadian diperiksa sebagai tanggal kalender ISO yang valid.
+- Lampiran: JPG, PNG, WEBP; maksimal 1 MB per gambar dan 5 MB total. Server memeriksa signature file.
+- Setelah laporan disimpan, tiket acak diterbitkan dengan format `RPT-YYYY-[32 karakter heksadesimal]`.
+- Cek status hanya meminta nomor tiket. Data IP, kontak, perangkat, dan lampiran tidak dikirim melalui endpoint publik.
+
+## Dashboard admin
+
+- Login hanya menggunakan satu ID admin. Nilai SHA-256 disimpan pada Worker Secret `ADMIN_ACCESS_ID_HASH`; ID asli tidak disimpan di repository.
+- Sesi menggunakan cookie `__Host-pl_admin_session` dengan atribut HttpOnly, Secure, SameSite=Strict dan masa berlaku 8 jam.
+- Login dibatasi 5 kegagalan per IP dalam jendela 15 menit, kemudian jeda 15 menit.
+- API admin untuk perubahan data memeriksa Origin dan Fetch Metadata.
+- Daftar laporan menampilkan maksimal 200 hasil terbaru untuk satu permintaan; pencarian dan filter diterapkan di sisi database.
+- Detail meliputi identitas, kronologi, lampiran, metadata jaringan/perangkat, riwayat status, dan tanggapan petugas.
+
+## API
+
+- `POST /api/reports` — menerima laporan multipart.
+- `GET /api/status?ticket=...` — ringkasan status publik berdasarkan tiket.
+- `POST /api/admin/login` — menerima `{ "id": "..." }` dan membuat cookie sesi.
+- `POST /api/admin/logout` — mencabut sesi dan menghapus cookie.
+- `GET /api/admin/session` — memeriksa sesi.
+- `GET /api/admin/reports` dan `GET /api/admin/reports/:id` — daftar/detail admin.
+- `GET /api/admin/attachments/:id` — lampiran khusus admin.
+- `PATCH /api/admin/reports/:id` — perubahan status dan/atau tanggapan.
+
+Saat admin mengubah status sekaligus menulis tanggapan, riwayat status mencatat perubahan status dan tanggapan ditampilkan satu kali pada bagian tanggapan petugas.
+
+## Infrastruktur dan sumber kode
 
 - Worker: `pusat-laporan`
 - D1: `pusat-laporan-db`
-- D1 UUID: `762f457c-5696-40fe-9df2-9888fba921b2`
-- Public URL: `https://pusat-laporan.premiumdigital-id.workers.dev`
-- Portal: `/`
-- Formulir: `/form`
-- Cek status: `/status`
-- Admin: `/admin`
-- Health: `/api/health`
+- Binding D1: `DB`
+- Worker Secret: `ADMIN_ACCESS_ID_HASH`
+- Backend aktif bersumber dari `_worker.js`. File `worker/src/index.js` hanya meneruskan ekspor agar tidak ada dua implementasi yang berbeda.
+- Worker menyajikan halaman dan aset dari repository pada commit yang dipatok melalui jsDelivr, dengan fallback GitHub Raw pada commit yang sama.
+- Halaman root memakai aset pada `css/`, `js/`, `fonts/`, dan `media/`. Form/status menggunakan aset bersama tersebut dan file khusus di `user/`.
 
-Worker menyajikan beranda dari `pusat-laporan/index.html` dan aset root `css/`, `js/`, `fonts/`, serta `media/` dari commit Git yang dipatok melalui jsDelivr, dengan fallback ke GitHub Raw pada commit yang sama. Beranda HTML divalidasi ulang setiap kunjungan; aset statis memakai cache versi immutable. Rute `/form`, `/status`, dan `/admin` tetap dilayani dari folder masing-masing.
+## Database
 
-## Pengaturan wajib untuk login admin
+Jalankan `worker/schema.sql` pada database baru. Skema tersebut sudah mencakup tabel pembatas kiriman laporan. Migrasi `migrations/0002_report_submission_attempts.sql` tetap idempoten dan dapat dijalankan pada instalasi lama.
 
-Tambahkan Worker Secret pada Cloudflare:
+Lampiran saat ini disimpan sebagai BLOB di D1. R2 belum dikonfigurasi pada infrastruktur yang tersedia; pantau kapasitas database sebelum volume lampiran meningkat.
 
-1. Buka Workers & Pages → `pusat-laporan` → Settings → Variables and Secrets.
-2. Tambah Secret bernama `ADMIN_PASSWORD_HASH`.
-3. Masukkan nilai SHA-256 dari kata sandi admin awal, lalu simpan dan deploy.
+## Privasi dan batas layanan
 
-Tanpa secret tersebut, endpoint login admin mengembalikan 503. Kata sandi awal dan nilai hash diberikan secara privat kepada pengelola, tidak disimpan dalam GitHub.
+- Data teknis yang dicatat meliputi IP koneksi dari Cloudflare, waktu, perkiraan geolokasi jaringan, User-Agent, serta metadata browser/perangkat bila tersedia.
+- Lokasi IP adalah perkiraan jaringan, bukan alamat jalan/rumah. Model perangkat bergantung pada Client Hints/User-Agent.
+- Nomor tiket merupakan kunci akses ringkasan status dan harus dijaga pribadi.
+- Masa retensi formal serta kanal permintaan akses/koreksi/penghapusan data masih menunggu penetapan pengelola.
+- Verifikasi manusia Turnstile belum diaktifkan; pembatasan dasar per IP sudah tersedia.
+- Portal ini independen, bukan situs resmi OJK atau instansi pemerintah. Pengiriman laporan tidak otomatis membekukan rekening/transaksi atau menjamin pengembalian dana.
 
-## Metadata perangkat dan privasi
-
-Server mencatat IP koneksi yang diterima Cloudflare, waktu laporan, perkiraan negara/region/kota, provider/ASN, User-Agent, browser, sistem operasi, dan model perangkat jika browser menyediakannya. Lokasi IP bukan alamat jalan/rumah. Model ponsel dapat tidak tersedia pada browser tertentu; sistem menampilkan tidak teridentifikasi bila tidak ada bukti.
-
-Formulir memberi tahu pelapor tentang pencatatan metadata ini. Public ticket lookup tidak mengembalikan IP, kontak, User-Agent, atau lampiran. Nomor tiket merupakan kunci akses ringkasan status dan harus dijaga secara pribadi.
-
-## Struktur portal root
-
-Beranda publik memakai struktur aset dari repository secara langsung:
-
-```text
-pusat-laporan/
-├── index.html
-├── css/
-│   ├── style_0.css
-│   ├── style_1.css
-│   ├── style_2.css
-│   ├── style_3.css
-│   ├── style_4.css
-│   ├── style_5.css
-│   └── style_6.css
-├── js/
-│   ├── script_0.js
-│   ├── script_1.js
-│   ├── script_2.js
-│   ├── script_3.js
-│   └── script_4.js
-├── fonts/
-│   ├── font_0.woff2
-│   ├── font_1.woff2
-│   ├── font_2.eot
-│   ├── font_3.woff2
-│   ├── font_4.woff
-│   └── font_5.ttf
-├── media/
-│   ├── image_0.ico
-│   ├── image_1.png
-│   ├── image_2.png
-│   ├── image_3.png
-│   ├── image_4.png
-│   └── image_5.jpg
-├── user/
-│   ├── form.html
-│   ├── status.html
-│   ├── js/
-│   │   ├── form.js
-│   │   └── status.js
-│   └── css/
-│       └── app.css
-├── admin/
-│   ├── index.html
-│   ├── css/
-│   ├── js/
-│   ├── fonts/
-│   └── media/
-└── worker/
-    ├── README.md
-    ├── schema.sql
-    └── src/index.js
-```
-
-## Batasan operasional saat ini
-
-- R2 belum diaktifkan pada akun Cloudflare; lampiran saat ini disimpan sebagai BLOB di D1. Pantau kapasitas database dan pindahkan lampiran ke R2 setelah layanan R2 diaktifkan.
-- Penetapan merek/model ponsel bergantung pada Client Hints dan User-Agent; hasil dapat tidak lengkap.
-- Geolokasi IP hanya perkiraan jaringan.
-- Layanan ini independen, bukan situs resmi OJK atau instansi pemerintah. Pengiriman laporan tidak otomatis memblokir rekening/transaksi atau menjamin pemulihan dana.
+Hostname khusus belum ditautkan. Pengujian browser end-to-end dilakukan setelah URL final dipasang.

@@ -57,7 +57,7 @@
           <div class="form-section-heading"><span class="section-number">01</span><div><h2>Identitas Pelapor</h2><p>Informasi kontak untuk keperluan tindak lanjut.</p></div></div>
           <div class="row g-3">
             <div class="col-md-6"><label class="form-label" for="full_name">Nama lengkap *</label><input class="form-control" id="full_name" name="full_name" autocomplete="name" maxlength="120" required placeholder="Masukkan nama lengkap"></div>
-            <div class="col-md-6"><label class="form-label" for="phone">Nomor WhatsApp *</label><input class="form-control" id="phone" name="phone" autocomplete="tel" inputmode="tel" maxlength="30" required placeholder="Contoh: 08xxxxxxxxxx"></div>
+            <div class="col-md-6"><label class="form-label" for="phone">Nomor WhatsApp *</label><input class="form-control" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" pattern="[0-9+(). -]{7,30}" title="Gunakan 7 sampai 30 karakter angka dan pemisah nomor telepon." maxlength="30" required placeholder="Contoh: 08xxxxxxxxxx"></div>
             <div class="col-12"><label class="form-label" for="email">Email <span class="optional-label">Opsional</span></label><input class="form-control" id="email" name="email" type="email" autocomplete="email" maxlength="160" placeholder="nama@email.com"></div>
           </div>
         </section>
