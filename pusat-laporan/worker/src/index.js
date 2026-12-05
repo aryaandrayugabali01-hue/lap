@@ -32,34 +32,39 @@ function fromBase64url(value) {
   const binary = atob(normalized + "=".repeat((4 - normalized.length % 4) % 4));
   return Uint8Array.from(binary, c => c.charCodeAt(0));
 }
-async function hmac(secret, value) {
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value)));
-}
 function constantTimeEqual(a, b) {
   if (a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
   return diff === 0;
 }
-async function createAdminToken(secret) {
-  const payload = JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 8 * 60 * 60, nonce: randomHex(16) });
-  const encoded = base64url(new TextEncoder().encode(payload));
-  return encoded + "." + base64url(await hmac(secret, encoded));
+function hexToBytes(value) {
+  const out = new Uint8Array(Math.floor(value.length / 2));
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(value.slice(i * 2, i * 2 + 2), 16);
+  return out;
 }
-async function isAdmin(request, secret) {
-  if (!secret) return false;
+async function sha256Hex(value) {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+  return [...digest].map(v => v.toString(16).padStart(2, "0")).join("");
+}
+async function createAdminToken(db) {
+  const token = randomHex(32);
+  const tokenHash = await sha256Hex(token);
+  const now = new Date();
+  const expires = new Date(now.getTime() + 8 * 60 * 60 * 1000).toISOString();
+  await db.prepare("INSERT INTO admin_sessions (token_hash,expires_at,created_at) VALUES (?,?,?)")
+    .bind(tokenHash, expires, now.toISOString()).run();
+  return { token, expires_at: expires };
+}
+async function isAdmin(request, db) {
   const authorization = request.headers.get("Authorization") || "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
-  const parts = token.split(".");
-  if (parts.length !== 2) return false;
-  try {
-    const expected = await hmac(secret, parts[0]);
-    const supplied = fromBase64url(parts[1]);
-    if (!constantTimeEqual(expected, supplied)) return false;
-    const payload = JSON.parse(new TextDecoder().decode(fromBase64url(parts[0])));
-    return Number(payload.exp) > Math.floor(Date.now() / 1000);
-  } catch { return false; }
+  if (!/^[a-f0-9]{64}$/i.test(token)) return false;
+  const tokenHash = await sha256Hex(token);
+  const now = new Date().toISOString();
+  const session = await db.prepare("SELECT token_hash FROM admin_sessions WHERE token_hash=? AND expires_at>?")
+    .bind(tokenHash, now).first();
+  return !!session && constantTimeEqual(hexToBytes(session.token_hash), hexToBytes(tokenHash));
 }
 function parseDevice(userAgent, deviceInfo, request) {
   const ua = userAgent || "";
@@ -94,7 +99,7 @@ function parseDevice(userAgent, deviceInfo, request) {
     else if (/^IPHONE|^IPAD/.test(upper)) brand = "Apple";
   } else {
     for (const [pattern, foundBrand] of modelPatterns) {
-      const match = ua.match(pattern[0]);
+      const match = ua.match(pattern);
       if (match) { model = match[1]; brand = foundBrand; break; }
     }
   }
@@ -247,17 +252,25 @@ async function handleApi(request, env, url) {
   if (method === "POST" && path === "/api/admin/login") {
     let body;
     try { body = await request.json(); } catch { return error("Permintaan login tidak valid."); }
-    const secret = env.ADMIN_API_KEY || "";
-    if (!secret) return error("Kunci admin belum dikonfigurasi di Cloudflare.", 503);
     const supplied = clean(body.password, 512);
-    const suppliedHash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(supplied));
-    const secretHash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret));
-    if (!constantTimeEqual(new Uint8Array(suppliedHash), new Uint8Array(secretHash))) return error("Kunci akses admin salah.", 401);
-    return json({ token: await createAdminToken(secret), expires_in: 28800 });
+    const settings = await db.prepare("SELECT password_hash FROM admin_settings WHERE id=1").first();
+    if (!settings?.password_hash) return error("Akun admin belum diinisialisasi.", 503);
+    const suppliedHash = hexToBytes(await sha256Hex(supplied));
+    const expectedHash = hexToBytes(settings.password_hash);
+    if (!constantTimeEqual(suppliedHash, expectedHash)) return error("Kunci akses admin salah.", 401);
+    const session = await createAdminToken(db);
+    return json({ token: session.token, expires_at: session.expires_at });
   }
 
   if (path.startsWith("/api/admin/")) {
-    if (!(await isAdmin(request, env.ADMIN_API_KEY || ""))) return error("Akses admin tidak sah atau sesi telah berakhir.", 401);
+    if (!(await isAdmin(request, db))) return error("Akses admin tidak sah atau sesi telah berakhir.", 401);
+    if (method === "POST" && path === "/api/admin/logout") {
+      const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
+      if (/^[a-f0-9]{64}$/i.test(token)) {
+        await db.prepare("DELETE FROM admin_sessions WHERE token_hash=?").bind(await sha256Hex(token)).run();
+      }
+      return json({ ok: true });
+    }
 
     if (method === "GET" && path === "/api/admin/reports") {
       const status = clean(url.searchParams.get("status"), 40);
