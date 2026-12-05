@@ -209,3 +209,25 @@ body:has(.guest-index-hero-section) footer p{line-height:1.45}
  .guest-index-privacy-hint{font-size:.7rem}
 }
 @media(prefers-reduced-motion:reduce){.guest-index-privasi-content{scroll-behavior:auto}}
+
+
+/* Reference adjustment: keep the privacy panel compact and scroll its contents internally. */
+.guest-index-privasi-content{
+  height:420px;
+  max-height:420px;
+  overflow-y:auto;
+  overflow-x:hidden;
+  padding:14px 16px 18px;
+  border-radius:16px;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-gutter:stable;
+  touch-action:pan-y;
+}
+@media(max-width:767.98px){
+  .guest-index-privasi-content{
+    height:420px;
+    max-height:420px;
+    padding:14px 14px 18px;
+  }
+}
