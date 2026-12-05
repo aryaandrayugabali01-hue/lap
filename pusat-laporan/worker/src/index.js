@@ -32,9 +32,12 @@ function json(data, status = 200, headers = {}) {
 function error(message, status = 400) { return json({ error: message }, status); }
 function clean(value, max = 5000) { return String(value ?? "").trim().slice(0, max); }
 function safeFilename(value) {
-  const basename = String(value ?? "bukti").replace(/\\/g, "/").split("/").pop() || "bukti";
-  const normalized = basename.replace(/[\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]/g, "")
-    .replace(/[<>:"|?*]/g, "_").replace(/^\\.+/, "").trim();
+  const basename = String(value ?? "bukti").split(String.fromCharCode(92)).join("/").split("/").pop() || "bukti";
+  const normalizedChars = [...basename].filter(char => {
+    const code = char.codePointAt(0);
+    return !(code <= 31 || code === 127 || (code >= 0x202a && code <= 0x202e) || (code >= 0x2066 && code <= 0x2069));
+  }).map(char => /[<>:"|?*]/.test(char) ? "_" : char).join("");
+  const normalized = normalizedChars.replace(/^\.+/, "").trim();
   return clean(normalized || "bukti", 120);
 }
 function encodeFilename(value) {
