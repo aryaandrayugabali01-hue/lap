@@ -57,7 +57,7 @@ Saat admin mengubah status sekaligus menulis tanggapan, riwayat status mencatat 
 
 ## Database
 
-Jalankan `worker/schema.sql` pada database baru. Skema tersebut sudah mencakup tabel pembatas kiriman laporan. Migrasi `migrations/0002_report_submission_attempts.sql` tetap idempoten dan dapat dijalankan pada instalasi lama.
+Jalankan `worker/schema.sql` pada database baru. Untuk instalasi lama, jalankan migrasi secara berurutan: `migrations/0002_report_submission_attempts.sql`, lalu `migrations/0003_remove_legacy_admin_settings.sql`. Migrasi 0003 menghapus tabel pengaturan password lama yang sudah tidak digunakan; pada database produksi tabel tersebut telah dipastikan kosong sebelum migrasi.
 
 Lampiran saat ini disimpan sebagai BLOB di D1. R2 belum dikonfigurasi pada infrastruktur yang tersedia; pantau kapasitas database sebelum volume lampiran meningkat.
 

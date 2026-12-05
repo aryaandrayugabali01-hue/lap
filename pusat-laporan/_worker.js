@@ -282,7 +282,8 @@ async function handleApi(request, env, url) {
   const path = url.pathname;
 
   if (method === "GET" && path === "/api/health") {
-    return json({ ok: true, service: "pusat-laporan-api", database: "configured" });
+    await db.prepare("SELECT 1 AS ok").first();
+    return json({ ok: true, service: "pusat-laporan-api", database: "ok" });
   }
 
   if (method === "POST" && path === "/api/reports") {

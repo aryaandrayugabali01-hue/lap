@@ -32,7 +32,7 @@ Pengiriman laporan membatasi 5 gambar, 1 MB per gambar, dan 5 MB total. Format y
 
 ## Database
 
-Untuk database baru, jalankan `schema.sql`. Skema sudah mencakup tabel sesi admin, pembatas login, dan pembatas kiriman laporan. Migrasi `../migrations/0002_report_submission_attempts.sql` memakai `IF NOT EXISTS` dan aman dijalankan pada database lama.
+Untuk database baru, jalankan `schema.sql`. Skema sudah mencakup tabel sesi admin dan kedua pembatas laju. Pada instalasi lama, jalankan migrasi `../migrations/0002_report_submission_attempts.sql`, kemudian `../migrations/0003_remove_legacy_admin_settings.sql`. Sebelum 0003 diterapkan di produksi, isi tabel lama telah diperiksa dan kosong.
 
 Lampiran disimpan sebagai BLOB di D1 karena R2 belum dikonfigurasi. Jangan menghapus atau mengganti tabel produksi melalui proses pembersihan file repository.
 
