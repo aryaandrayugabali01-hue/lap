@@ -59,7 +59,9 @@ The portal is an independent reporting tool, not an official OJK or government w
 
 ## Static asset delivery
 
-- Public portal assets are served through jsDelivr using a pinned Git commit so CSS, JavaScript, fonts, and images have stable content types and deterministic versions.
+- The public homepage is `/index.html`; root `/css/`, `/js/`, `/fonts/`, and `/media/` paths use the repository asset structure.
+- The portal assets are served through jsDelivr using a pinned Git commit so CSS, JavaScript, fonts, and images have stable content types and deterministic versions.
 - GitHub Raw at the same commit is retained as an upstream fallback.
-- User HTML is revalidated on every browser visit. Other public static assets use versioned immutable cache keys; admin assets remain private and are not cached.
+- Homepage HTML is revalidated on every browser visit. Other public static assets use versioned immutable cache keys; admin assets remain private and are not cached.
+- The `/form`, `/status`, and `/admin` routes continue to serve their existing page implementations.
 - When changing public static assets, update `ASSET_VERSION` in both Worker entrypoints to a commit containing the intended asset files, then update cache-busting query values in HTML and CSS references.
