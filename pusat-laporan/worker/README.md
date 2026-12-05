@@ -49,4 +49,10 @@ The portal is an independent reporting tool, not an official OJK or government w
 
 - Up to five failed login attempts are permitted per source IP within 15 minutes.
 - The source IP is SHA-256 hashed before it is stored in `admin_login_attempts`.
+- Failed-attempt counters are updated with one atomic D1 upsert to avoid lost increments during concurrent login attempts.
 - After the fifth failed attempt, new login attempts from that IP are blocked for 15 minutes.
+
+## Upload filename handling
+
+- Uploaded filenames are reduced to a basename; path separators, control characters, and unsafe filename characters are removed before storage.
+- The original filename is encoded for the HTTP `Content-Disposition` response header. Files are stored as private D1 BLOB attachments and are served only through an authenticated admin session.
