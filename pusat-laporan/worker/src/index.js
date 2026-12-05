@@ -31,6 +31,15 @@ function json(data, status = 200, headers = {}) {
 }
 function error(message, status = 400) { return json({ error: message }, status); }
 function clean(value, max = 5000) { return String(value ?? "").trim().slice(0, max); }
+function safeFilename(value) {
+  const basename = String(value ?? "bukti").replace(/\\/g, "/").split("/").pop() || "bukti";
+  const normalized = basename.replace(/[\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]/g, "")
+    .replace(/[<>:"|?*]/g, "_").replace(/^\\.+/, "").trim();
+  return clean(normalized || "bukti", 120);
+}
+function encodeFilename(value) {
+  return encodeURIComponent(value).replace(/[!'()*]/g, char => "%" + char.charCodeAt(0).toString(16).toUpperCase());
+}
 function randomHex(bytes = 16) {
   const values = crypto.getRandomValues(new Uint8Array(bytes));
   return [...values].map(v => v.toString(16).padStart(2, "0")).join("");
@@ -63,13 +72,26 @@ async function sha256Hex(value) {
 async function registerFailedAdminLogin(db, ipHash) {
   const now = new Date();
   const nowIso = now.toISOString();
-  const existing = await db.prepare("SELECT attempt_count,window_started_at FROM admin_login_attempts WHERE ip_hash=?").bind(ipHash).first();
-  const withinWindow = existing && (now.getTime() - Date.parse(existing.window_started_at)) < LOGIN_WINDOW_MS;
-  const attempts = withinWindow ? Number(existing.attempt_count) + 1 : 1;
-  const windowStartedAt = withinWindow ? existing.window_started_at : nowIso;
-  const blockedUntil = attempts >= LOGIN_MAX_ATTEMPTS ? new Date(now.getTime() + LOGIN_COOLDOWN_MS).toISOString() : null;
-  await db.prepare("INSERT INTO admin_login_attempts (ip_hash,attempt_count,window_started_at,blocked_until) VALUES (?,?,?,?) ON CONFLICT(ip_hash) DO UPDATE SET attempt_count=excluded.attempt_count,window_started_at=excluded.window_started_at,blocked_until=excluded.blocked_until").bind(ipHash,attempts,windowStartedAt,blockedUntil).run();
-  return blockedUntil;
+  const blockedUntil = new Date(now.getTime() + LOGIN_COOLDOWN_MS).toISOString();
+  const windowSeconds = LOGIN_WINDOW_MS / 1000;
+  const row = await db.prepare(`
+    INSERT INTO admin_login_attempts (ip_hash,attempt_count,window_started_at,blocked_until)
+    VALUES (?,1,?,NULL)
+    ON CONFLICT(ip_hash) DO UPDATE SET
+      attempt_count = CASE
+        WHEN ((julianday(excluded.window_started_at) - julianday(admin_login_attempts.window_started_at)) * 86400) < ?
+        THEN admin_login_attempts.attempt_count + 1 ELSE 1 END,
+      window_started_at = CASE
+        WHEN ((julianday(excluded.window_started_at) - julianday(admin_login_attempts.window_started_at)) * 86400) < ?
+        THEN admin_login_attempts.window_started_at ELSE excluded.window_started_at END,
+      blocked_until = CASE
+        WHEN (CASE
+          WHEN ((julianday(excluded.window_started_at) - julianday(admin_login_attempts.window_started_at)) * 86400) < ?
+          THEN admin_login_attempts.attempt_count + 1 ELSE 1 END) >= ?
+        THEN ? ELSE NULL END
+    RETURNING attempt_count, blocked_until
+  `).bind(ipHash, nowIso, windowSeconds, windowSeconds, windowSeconds, LOGIN_MAX_ATTEMPTS, blockedUntil).first();
+  return row?.blocked_until || null;
 }
 function isSafeAssetPath(path) {
   try {
@@ -235,7 +257,7 @@ async function handleApi(request, env, url) {
       if (!["image/jpeg", "image/png", "image/webp"].includes(type)) return error("Format gambar harus JPG, PNG, atau WEBP.");
       const bytes = new Uint8Array(await file.arrayBuffer());
       if (!validImageBytes(type, bytes)) return error("Salah satu lampiran bukan file gambar valid.");
-      validatedFiles.push({ id: crypto.randomUUID(), name: clean(file.name || "bukti", 180), type, size: bytes.length, bytes });
+      validatedFiles.push({ id: crypto.randomUUID(), name: safeFilename(file.name || "bukti"), type, size: bytes.length, bytes });
     }
 
     let deviceInfo = {};
@@ -364,7 +386,7 @@ async function handleApi(request, env, url) {
       const bytes = attachment.file_data instanceof ArrayBuffer ? new Uint8Array(attachment.file_data) : attachment.file_data;
       return new Response(bytes, { headers: {
         "Content-Type": attachment.content_type,
-        "Content-Disposition": "inline; filename*=UTF-8''" + encodeURIComponent(attachment.original_name),
+        "Content-Disposition": "inline; filename*=UTF-8''" + encodeFilename(attachment.original_name),
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff"
       }});
