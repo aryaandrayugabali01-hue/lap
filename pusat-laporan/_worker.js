@@ -13,20 +13,37 @@ const MAX_TOTAL_IMAGE_BYTES = MAX_IMAGE_BYTES * MAX_IMAGES;
 const LOGIN_MAX_ATTEMPTS = 5;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_COOLDOWN_MS = 15 * 60 * 1000;
-const ASSET_VERSION = "7868c32c91b17162842a80b6559b067a9af42250";
+const REPORT_MAX_ATTEMPTS = 5;
+const REPORT_WINDOW_MS = 15 * 60 * 1000;
+const REPORT_COOLDOWN_MS = 15 * 60 * 1000;
+const ADMIN_SESSION_SECONDS = 8 * 60 * 60;
+const ADMIN_COOKIE = "__Host-pl_admin_session";
+const ASSET_VERSION = "f56904286ff76d2235177e1ba4ff307f61b085af";
 const ASSET_CDN_BASE = "https://cdn.jsdelivr.net/gh/aryaandrayugabali01-hue/lap@"+ASSET_VERSION+"/pusat-laporan";
 
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+  "X-Frame-Options": "DENY",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "Cross-Origin-Resource-Policy": "same-origin",
+  "X-Permitted-Cross-Domain-Policies": "none",
+  "Strict-Transport-Security": "max-age=31536000",
+  "Content-Security-Policy": "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; upgrade-insecure-requests"
+};
+function withSecurityHeaders(response) {
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) headers.set(name, value);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
-      "Referrer-Policy": "no-referrer",
-      "X-Frame-Options": "DENY",
-      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-      "Cross-Origin-Opener-Policy": "same-origin",
+      ...SECURITY_HEADERS,
       ...headers
     }
   });
@@ -98,6 +115,37 @@ async function registerFailedAdminLogin(db, ipHash) {
   `).bind(ipHash, nowIso, windowSeconds, windowSeconds, windowSeconds, LOGIN_MAX_ATTEMPTS, blockedUntil).first();
   return row?.blocked_until || null;
 }
+async function registerReportSubmission(db, ipHash) {
+  const now = new Date();
+  const nowIso = now.toISOString();
+  const blockedUntil = new Date(now.getTime() + REPORT_COOLDOWN_MS).toISOString();
+  const windowSeconds = REPORT_WINDOW_MS / 1000;
+  const sql = "INSERT INTO report_submission_attempts (ip_hash,attempt_count,window_started_at,blocked_until) VALUES (?,1,?,NULL) " +
+    "ON CONFLICT(ip_hash) DO UPDATE SET " +
+    "attempt_count = CASE WHEN ((julianday(excluded.window_started_at) - julianday(report_submission_attempts.window_started_at)) * 86400) < ? THEN report_submission_attempts.attempt_count + 1 ELSE 1 END, " +
+    "window_started_at = CASE WHEN ((julianday(excluded.window_started_at) - julianday(report_submission_attempts.window_started_at)) * 86400) < ? THEN report_submission_attempts.window_started_at ELSE excluded.window_started_at END, " +
+    "blocked_until = CASE WHEN (CASE WHEN ((julianday(excluded.window_started_at) - julianday(report_submission_attempts.window_started_at)) * 86400) < ? THEN report_submission_attempts.attempt_count + 1 ELSE 1 END) > ? THEN ? ELSE NULL END " +
+    "RETURNING attempt_count, blocked_until";
+  const row = await db.prepare(sql).bind(ipHash, nowIso, windowSeconds, windowSeconds, windowSeconds, REPORT_MAX_ATTEMPTS, blockedUntil).first();
+  return row?.blocked_until || null;
+}
+function readCookie(request, name) {
+  const cookieHeader = request.headers.get("Cookie") || "";
+  for (const part of cookieHeader.split(";")) {
+    const item = part.trim();
+    const separator = item.indexOf("=");
+    if (separator > 0 && item.slice(0, separator) === name) return item.slice(separator + 1);
+  }
+  return "";
+}
+function sessionCookie(token, maxAge = ADMIN_SESSION_SECONDS) {
+  return ADMIN_COOKIE + "=" + token + "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=" + maxAge;
+}
+function isSameOriginRequest(request, url) {
+  const origin = request.headers.get("Origin");
+  const fetchSite = request.headers.get("Sec-Fetch-Site");
+  return origin === url.origin && (!fetchSite || fetchSite === "same-origin");
+}
 function isSafeAssetPath(path) {
   try {
     return path.split("/").every(segment => {
@@ -110,14 +158,15 @@ async function createAdminToken(db) {
   const token = randomHex(32);
   const tokenHash = await sha256Hex(token);
   const now = new Date();
-  const expires = new Date(now.getTime() + 8 * 60 * 60 * 1000).toISOString();
+  const nowIso = now.toISOString();
+  const expires = new Date(now.getTime() + ADMIN_SESSION_SECONDS * 1000).toISOString();
+  await db.prepare("DELETE FROM admin_sessions WHERE expires_at<=?").bind(nowIso).run();
   await db.prepare("INSERT INTO admin_sessions (token_hash,expires_at,created_at) VALUES (?,?,?)")
-    .bind(tokenHash, expires, now.toISOString()).run();
+    .bind(tokenHash, expires, nowIso).run();
   return { token, expires_at: expires };
 }
 async function isAdmin(request, db) {
-  const authorization = request.headers.get("Authorization") || "";
-  const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
+  const token = readCookie(request, ADMIN_COOKIE);
   if (!/^[a-f0-9]{64}$/i.test(token)) return false;
   const tokenHash = await sha256Hex(token);
   const now = new Date().toISOString();
@@ -265,12 +314,20 @@ async function handleApi(request, env, url) {
       validatedFiles.push({ id: crypto.randomUUID(), name: safeFilename(file.name || "bukti"), type, size: bytes.length, bytes });
     }
 
+    const ip = clean(request.headers.get("CF-Connecting-IP"), 64) || "unknown";
+    const submissionIpHash = await sha256Hex("pusat-laporan-report-submit:" + ip);
+    const submissionLock = await db.prepare("SELECT blocked_until FROM report_submission_attempts WHERE ip_hash=?").bind(submissionIpHash).first();
+    if (submissionLock?.blocked_until && Date.parse(submissionLock.blocked_until) > Date.now()) {
+      const retryAfter = Math.max(1, Math.ceil((Date.parse(submissionLock.blocked_until) - Date.now()) / 1000));
+      return json({ error: "Terlalu banyak pengiriman laporan dari jaringan ini. Silakan coba kembali setelah jeda." }, 429, { "Retry-After": String(retryAfter) });
+    }
+    const reportBlock = await registerReportSubmission(db, submissionIpHash);
+    if (reportBlock) return json({ error: "Batas pengiriman laporan tercapai. Silakan coba kembali setelah jeda." }, 429, { "Retry-After": "900" });
     let deviceInfo = {};
     try { deviceInfo = JSON.parse(clean(form.get("device_info"), 2000) || "{}"); } catch {}
     const userAgent = clean(request.headers.get("User-Agent"), 1000);
     const device = parseDevice(userAgent, deviceInfo, request);
     const geo = parseGeo(request);
-    const ip = clean(request.headers.get("CF-Connecting-IP"), 64) || null;
     const id = crypto.randomUUID();
     const ticket = ticketForNow();
     const now = new Date().toISOString();
@@ -317,11 +374,12 @@ async function handleApi(request, env, url) {
   }
 
   if (method === "POST" && path === "/api/admin/login") {
+    if (!isSameOriginRequest(request, url)) return error("Asal permintaan tidak sah.", 403);
     let body;
     try { body = await request.json(); } catch { return error("Permintaan login tidak valid."); }
-    const supplied = clean(body.password, 512);
-    const expectedHashValue = env.ADMIN_PASSWORD_HASH || "";
-    if (!/^[a-f0-9]{64}$/i.test(expectedHashValue)) return error("Kredensial admin belum dikonfigurasi di Cloudflare.", 503);
+    const supplied = clean(body.id, 128);
+    const expectedHashValue = env.ADMIN_ACCESS_ID_HASH || "";
+    if (!/^[a-f0-9]{64}$/i.test(expectedHashValue)) return error("ID admin belum dikonfigurasi di Cloudflare.", 503);
     const ip = clean(request.headers.get("CF-Connecting-IP"), 64) || "unknown";
     const ipHash = await sha256Hex("pusat-laporan-admin-login:" + ip);
     const lock = await db.prepare("SELECT blocked_until FROM admin_login_attempts WHERE ip_hash=?").bind(ipHash).first();
@@ -334,23 +392,26 @@ async function handleApi(request, env, url) {
     if (!constantTimeEqual(suppliedHash, expectedHash)) {
       const blockedUntil = await registerFailedAdminLogin(db, ipHash);
       if (blockedUntil) return json({ error: "Batas percobaan login tercapai. Coba kembali setelah 15 menit." }, 429, { "Retry-After": "900" });
-      return error("Kunci akses admin salah.", 401);
+      return error("ID admin tidak valid.", 401);
     }
     await db.prepare("DELETE FROM admin_login_attempts WHERE ip_hash=?").bind(ipHash).run();
     const session = await createAdminToken(db);
-    return json({ token: session.token, expires_at: session.expires_at });
+    return json({ ok: true, expires_at: session.expires_at }, 200, { "Set-Cookie": sessionCookie(session.token) });
+  }
+
+  if (method === "POST" && path === "/api/admin/logout") {
+    if (!isSameOriginRequest(request, url)) return error("Asal permintaan tidak sah.", 403);
+    const token = readCookie(request, ADMIN_COOKIE);
+    if (/^[a-f0-9]{64}$/i.test(token)) {
+      await db.prepare("DELETE FROM admin_sessions WHERE token_hash=?").bind(await sha256Hex(token)).run();
+    }
+    return json({ ok: true }, 200, { "Set-Cookie": sessionCookie("", 0) });
   }
 
   if (path.startsWith("/api/admin/")) {
+    if (method !== "GET" && !isSameOriginRequest(request, url)) return error("Asal permintaan tidak sah.", 403);
     if (!(await isAdmin(request, db))) return error("Akses admin tidak sah atau sesi telah berakhir.", 401);
-    if (method === "POST" && path === "/api/admin/logout") {
-      const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
-      if (/^[a-f0-9]{64}$/i.test(token)) {
-        await db.prepare("DELETE FROM admin_sessions WHERE token_hash=?").bind(await sha256Hex(token)).run();
-      }
-      return json({ ok: true });
-    }
-
+    if (method === "GET" && path === "/api/admin/session") return json({ ok: true });
     if (method === "GET" && path === "/api/admin/reports") {
       const status = clean(url.searchParams.get("status"), 40);
       const q = clean(url.searchParams.get("q"), 100);
@@ -389,12 +450,11 @@ async function handleApi(request, env, url) {
       const attachment = await db.prepare("SELECT original_name,content_type,file_data FROM report_attachments WHERE id=?").bind(attachmentMatch[1]).first();
       if (!attachment) return error("Lampiran tidak ditemukan.", 404);
       const bytes = attachment.file_data instanceof ArrayBuffer ? new Uint8Array(attachment.file_data) : attachment.file_data;
-      return new Response(bytes, { headers: {
+      return withSecurityHeaders(new Response(bytes, { headers: {
         "Content-Type": attachment.content_type,
         "Content-Disposition": "inline; filename*=UTF-8''" + encodeFilename(attachment.original_name),
         "Cache-Control": "private, no-store",
-        "X-Content-Type-Options": "nosniff"
-      }});
+      }}));
     }
 
     if (reportMatch && method === "PATCH") {
@@ -449,7 +509,7 @@ export default {
       "/admin/": "/admin/index.html"
     };
     const targetPath = routes[url.pathname] || url.pathname;
-    if (env.ASSETS) return env.ASSETS.fetch(new Request(new URL(targetPath, request.url), request));
+    if (env.ASSETS) return withSecurityHeaders(await env.ASSETS.fetch(new Request(new URL(targetPath, request.url), request)));
     const isRootPortalAsset = targetPath === "/index.html" || /^\/(css|js|fonts|media)\//.test(targetPath);
     if ((!/^\/(user|admin)\//.test(targetPath) && !isRootPortalAsset) || !isSafeAssetPath(targetPath)) {
       return new Response("Not found", { status: 404 });
@@ -488,7 +548,7 @@ export default {
     headers.set("Referrer-Policy", "no-referrer");
     headers.set("X-Frame-Options", "DENY");
     headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-    headers.set("Cross-Origin-Opener-Policy", "same-origin");
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) headers.set(name, value);
     headers.set("Cache-Control", isAdminAsset ? "private, no-store" : isHtmlAsset ? "no-cache, must-revalidate" : "public, max-age=31536000, immutable");
     const response = new Response(upstream.body, { status: 200, headers });
     if (shouldCache) {
