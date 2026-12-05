@@ -13,7 +13,7 @@ const MAX_TOTAL_IMAGE_BYTES = MAX_IMAGE_BYTES * MAX_IMAGES;
 const LOGIN_MAX_ATTEMPTS = 5;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_COOLDOWN_MS = 15 * 60 * 1000;
-const ASSET_VERSION = "a97dbff490aef24d8899d89c4bdb6187cd8fe33f";
+const ASSET_VERSION = "23411eccb483591d34b001b35d0fee9639f54f5b";
 const ASSET_CDN_BASE = "https://cdn.jsdelivr.net/gh/aryaandrayugabali01-hue/lap@"+ASSET_VERSION+"/pusat-laporan";
 
 function json(data, status = 200, headers = {}) {
@@ -439,7 +439,8 @@ export default {
       return new Response("Not found", { status: 404 });
     }
     const routes = {
-      "/": "/user/index.html",
+      "/": "/index.html",
+      "/index.html": "/index.html",
       "/form": "/user/form.html",
       "/form/": "/user/form.html",
       "/status": "/user/status.html",
@@ -449,7 +450,10 @@ export default {
     };
     const targetPath = routes[url.pathname] || url.pathname;
     if (env.ASSETS) return env.ASSETS.fetch(new Request(new URL(targetPath, request.url), request));
-    if (!/^\/(user|admin)\//.test(targetPath) || !isSafeAssetPath(targetPath)) return new Response("Not found", { status: 404 });
+    const isRootPortalAsset = targetPath === "/index.html" || /^\/(css|js|fonts|media)\//.test(targetPath);
+    if ((!/^\/(user|admin)\//.test(targetPath) && !isRootPortalAsset) || !isSafeAssetPath(targetPath)) {
+      return new Response("Not found", { status: 404 });
+    }
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
     const isAdminAsset = targetPath.startsWith("/admin/");
     const extension = targetPath.split(".").pop().toLowerCase();
