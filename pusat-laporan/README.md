@@ -1,70 +1,84 @@
 # Pusat Laporan
 
-Proyek aplikasi penerimaan dan pemantauan laporan. Struktur dipisahkan menjadi dua area:
+Aplikasi independen untuk menerima laporan, menanggapi laporan melalui petugas, dan memungkinkan pelapor memantau status dengan nomor tiket.
 
-- `user/`: portal pelapor.
-- `admin/`: dashboard petugas/admin.
+## Portal User
 
-## Alur aplikasi
+- Beranda: tombol **Buat Laporan** dan **Cek Status Laporan**.
+- Formulir: identitas pelapor, pilihan kategori, judul, kronologi, tanggal/lokasi, dan unggah hingga 5 gambar.
+- Lampiran: JPG, PNG, WEBP, maksimum 1 MB per gambar.
+- Setelah laporan berhasil disimpan, sistem menerbitkan tiket unik dengan format `RPT-YYYY-[32 karakter acak]`.
+- Cek status hanya meminta nomor tiket. Halaman publik menampilkan status, riwayat status, dan tanggapan petugas.
 
-### Portal User
-1. Halaman utama menyediakan menu **Buat Laporan** dan **Cek Status Laporan**.
-2. Formulir laporan mendukung isian teks, pilihan ganda, tanggal/lokasi kejadian, dan unggah beberapa gambar.
-3. Setelah laporan berhasil disimpan, sistem menerbitkan nomor tiket unik.
-4. Cek status hanya meminta nomor tiket dan menampilkan status, tanggapan admin, serta riwayat penanganan.
+## Dashboard Admin
 
-### Dashboard Admin
-1. Admin melihat daftar laporan masuk dan membuka detailnya.
-2. Admin memeriksa isi laporan serta seluruh lampiran.
-3. Admin dapat memberi tanggapan dan memperbarui status.
-4. Detail teknis yang direncanakan pada panel admin: IP koneksi yang diterima server, perkiraan lokasi berdasarkan IP, dan informasi merek/model perangkat jika dapat dikenali oleh browser.
-5. Setiap perubahan status dan tanggapan tercatat dalam riwayat.
+- Login menggunakan secret yang disimpan di Cloudflare Worker.
+- Daftar dan filter laporan masuk.
+- Detail identitas pelapor, kronologi, lampiran, IP yang diterima server, perkiraan lokasi IP, ISP/ASN, dan informasi perangkat yang tersedia.
+- Admin dapat mengubah status dan mengirim tanggapan.
+- Setiap tanggapan dan perubahan status tercatat dalam riwayat.
+- Informasi IP, kontak pelapor, perangkat, dan bukti hanya tersedia di endpoint admin yang membutuhkan sesi.
 
-## Struktur folder
+## Cloudflare production
+
+- Worker: `pusat-laporan`
+- D1: `pusat-laporan-db`
+- D1 UUID: `762f457c-5696-40fe-9df2-9888fba921b2`
+- Public URL: `https://pusat-laporan.premiumdigital-id.workers.dev`
+- Portal: `/`
+- Formulir: `/form`
+- Cek status: `/status`
+- Admin: `/admin`
+- Health: `/api/health`
+
+Worker menyajikan aset portal dari direktori `pusat-laporan/` pada branch `main` melalui raw GitHub, dengan cache edge Cloudflare untuk aset pengguna. Perubahan kode Worker harus dipublikasikan ulang; aset statis diperbarui mengikuti cache maksimum 5 menit.
+
+## Pengaturan wajib untuk login admin
+
+Tambahkan Worker Secret pada Cloudflare:
+
+1. Buka Workers & Pages → `pusat-laporan` → Settings → Variables and Secrets.
+2. Tambah Secret bernama `ADMIN_PASSWORD_HASH`.
+3. Masukkan nilai SHA-256 dari kata sandi admin awal, lalu simpan dan deploy.
+
+Tanpa secret tersebut, endpoint login admin mengembalikan 503. Kata sandi awal dan nilai hash diberikan secara privat kepada pengelola, tidak disimpan dalam GitHub.
+
+## Metadata perangkat dan privasi
+
+Server mencatat IP koneksi yang diterima Cloudflare, waktu laporan, perkiraan negara/region/kota, provider/ASN, User-Agent, browser, sistem operasi, dan model perangkat jika browser menyediakannya. Lokasi IP bukan alamat jalan/rumah. Model ponsel dapat tidak tersedia pada browser tertentu; sistem menampilkan tidak teridentifikasi bila tidak ada bukti.
+
+Formulir memberi tahu pelapor tentang pencatatan metadata ini. Public ticket lookup tidak mengembalikan IP, kontak, User-Agent, atau lampiran. Nomor tiket merupakan kunci akses ringkasan status dan harus dijaga secara pribadi.
+
+## Struktur utama
 
 ```text
 pusat-laporan/
 ├── README.md
+├── _worker.js
+├── _headers
 ├── user/
 │   ├── index.html
-│   ├── README.md
+│   ├── form.html
+│   ├── status.html
 │   ├── css/
-│   │   ├── style_0.css ... style_6.css
 │   ├── js/
-│   │   ├── script_0.js ... script_4.js
 │   ├── fonts/
-│   │   └── font_0.woff2 ... font_5.ttf
 │   └── media/
-│       └── image_0.ico ... image_5.jpg
-└── admin/
+├── admin/
+│   ├── index.html
+│   ├── css/
+│   ├── js/
+│   ├── fonts/
+│   └── media/
+└── worker/
     ├── README.md
-    ├── index.html
-    ├── css/
-    │   ├── admin.css
-    │   └── README.md
-    ├── js/
-    │   ├── admin.js
-    │   └── README.md
-    ├── fonts/
-    │   └── README.md
-    └── media/
-        └── README.md
+    ├── schema.sql
+    └── src/index.js
 ```
 
-## Lokasi unggah file
+## Batasan operasional saat ini
 
-- File portal pengguna: `pusat-laporan/user/`
-- File CSS pengguna: `pusat-laporan/user/css/`
-- File JavaScript pengguna: `pusat-laporan/user/js/`
-- Font pengguna: `pusat-laporan/user/fonts/`
-- Media pengguna: `pusat-laporan/user/media/`
-- File dashboard admin: `pusat-laporan/admin/` beserta subfolder asetnya.
-
-File placeholder akan diganti dengan file sumber yang diunggah. Pertahankan nama file dan referensi aset asli ketika menempatkan paket sumber.
-
-## Status
-
-- Struktur direktori sudah disiapkan di branch `main`.
-- File sumber asli masih menunggu unggahan.
-- Integrasi Cloudflare sudah terhubung pada akun, tetapi Worker/deployment untuk proyek ini belum dibuat atau dipublikasikan.
-- Backend, autentikasi admin, database laporan, penyimpanan lampiran, dan API cek tiket akan ditentukan setelah memeriksa file sumber serta kebutuhan implementasi.
+- R2 belum diaktifkan pada akun Cloudflare; lampiran saat ini disimpan sebagai BLOB di D1. Pantau kapasitas database dan pindahkan lampiran ke R2 setelah layanan R2 diaktifkan.
+- Penetapan merek/model ponsel bergantung pada Client Hints dan User-Agent; hasil dapat tidak lengkap.
+- Geolokasi IP hanya perkiraan jaringan.
+- Layanan ini independen, bukan situs resmi OJK atau instansi pemerintah. Pengiriman laporan tidak otomatis memblokir rekening/transaksi atau menjamin pemulihan dana.
