@@ -3,24 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#123c36">
-  <meta name="description" content="Portal untuk menyampaikan laporan dan memantau tindak lanjut melalui nomor tiket.">
-  <title>Pusat Laporan</title>
+  <meta name="theme-color" content="#8b0712">
+  <meta name="description" content="Pusat Laporan independen untuk menyampaikan informasi dugaan penipuan online, judi online, dan trading ilegal serta memantau nomor laporan.">
+  <title>Pusat Laporan | Penipuan Online, Judi & Trading</title>
   <link rel="icon" type="image/x-icon" href="/media/image_0.ico">
-  <link rel="stylesheet" href="/css/style_0.css?v=shared-header-20261205-01">
-  <link rel="stylesheet" href="/css/style_1.css?v=shared-header-20261205-01">
-  <link rel="stylesheet" href="/css/style_2.css?v=shared-header-20261205-01">
-  <link rel="stylesheet" href="/css/style_3.css?v=shared-header-20261205-01">
-  <link rel="stylesheet" href="/css/style_4.css?v=shared-header-20261205-01">
-  <link rel="stylesheet" href="/css/style_5.css?v=shared-header-20261205-01">
-  <link rel="stylesheet" href="/css/style_6.css?v=shared-header-20261205-01">
+  <link rel="stylesheet" href="/css/style_0.css?v=layout-20261206-01">
+  <link rel="stylesheet" href="/css/style_1.css?v=layout-20261206-01">
+  <link rel="stylesheet" href="/css/style_2.css?v=layout-20261206-01">
+  <link rel="stylesheet" href="/css/style_3.css?v=layout-20261206-01">
+  <link rel="stylesheet" href="/css/style_4.css?v=layout-20261206-01">
+  <link rel="stylesheet" href="/css/style_5.css?v=layout-20261206-01">
+  <link rel="stylesheet" href="/css/style_6.css?v=layout-20261206-01">
 </head>
 <body>
   <header class="site-header">
     <nav class="navbar navbar-expand-lg navbar-dark site-navbar">
       <div class="container site-header-container">
         <a class="navbar-brand site-brand" href="/" aria-label="Pusat Laporan, Beranda">
-          <span class="site-brand-icon"><i class="bi bi-chat-square-text-fill" aria-hidden="true"></i></span>
+          <span class="site-brand-icon"><i class="bi bi-shield-exclamation" aria-hidden="true"></i></span>
           <span class="site-brand-title">Pusat Laporan</span>
         </a>
         <button class="navbar-toggler site-navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#siteMainNav" aria-controls="siteMainNav" aria-expanded="false" aria-label="Buka navigasi">
@@ -28,11 +28,11 @@
         </button>
         <div class="collapse navbar-collapse" id="siteMainNav">
           <div class="navbar-nav ms-auto align-items-lg-center site-nav-links">
-          <a class="nav-link active" aria-current="page" href="/">Beranda</a>
-          <a class="nav-link" href="/form">Buat Laporan</a>
-          <a class="nav-link" href="/status">Cek Status</a>
-          <a class="nav-link" href="/admin">Admin</a>
-            <a class="btn site-header-cta ms-lg-3" href="/form"><i class="bi bi-send me-2" aria-hidden="true"></i>Kirim Laporan</a>
+            <a class="nav-link active" aria-current="page" href="/">Beranda</a>
+            <a class="nav-link" href="/form">Buat Laporan</a>
+            <a class="nav-link" href="/status">Cek Laporan</a>
+            <a class="nav-link" href="/admin">Admin</a>
+            <a class="btn site-header-cta ms-lg-3" href="/form"><i class="bi bi-send me-2" aria-hidden="true"></i>Lapor Sekarang</a>
           </div>
           <div id="admin-account" class="site-admin-account d-none">
             <span><i class="bi bi-person-circle me-1" aria-hidden="true"></i>Administrator</span>
@@ -47,122 +47,172 @@
     <section class="hero guest-index-hero-section">
       <div class="container">
         <div class="guest-index-hero-content">
-          <span class="badge rounded-pill text-bg-light border px-3 py-2 mb-3">
-            <i class="bi bi-shield-check me-2"></i>PORTAL PENERIMAAN LAPORAN
-          </span>
-          <h1 class="display-4 fw-bold guest-index-hero-title">Sampaikan laporan.<br> Pantau tindak lanjutnya.</h1>
-          <p class="lead mx-auto my-4" style="max-width:760px">
-            Gunakan satu portal untuk menyampaikan informasi, melampirkan bukti pendukung, dan memantau tanggapan petugas melalui nomor tiket laporan.
+          <span class="guest-index-kicker"><i class="bi bi-shield-check me-2" aria-hidden="true"></i>LAYANAN PELAPORAN INDEPENDEN</span>
+          <h1 class="display-4 fw-bold guest-index-hero-title">Pusat Laporan<br>Penipuan Online, Judi & Trading</h1>
+          <p class="lead mx-auto my-3">
+            Sampaikan informasi dugaan penipuan transaksi keuangan, judi online, dan aktivitas trading ilegal melalui satu portal.
           </p>
-          <div class="d-flex flex-wrap justify-content-center gap-3">
-            <a href="/form" class="btn btn-lg guest-index-hero-cta-btn"><i class="bi bi-file-earmark-plus me-2"></i>Buat Laporan</a>
-            <a href="/status" class="btn btn-lg btn-outline-dark"><i class="bi bi-search me-2"></i>Cek Status</a>
+          <div class="guest-index-hero-actions">
+            <a href="/form" class="btn btn-lg guest-index-hero-cta-btn"><i class="bi bi-file-earmark-plus me-2" aria-hidden="true"></i>Lapor Sekarang</a>
+            <a href="/status" class="btn btn-lg guest-index-check-btn"><i class="bi bi-search me-2" aria-hidden="true"></i>Cek Laporan</a>
           </div>
-          <p class="small text-muted mt-4 mb-0"><i class="bi bi-lock-fill me-2"></i>Informasi laporan hanya ditampilkan kepada petugas berwenang. Status publik diakses menggunakan nomor tiket.</p>
+          <p class="guest-index-hero-disclaimer"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Layanan independen, bukan kanal resmi OJK atau instansi pemerintah.</p>
         </div>
       </div>
     </section>
 
-    <section class="guest-index-langkah-section py-5">
+    <section class="guest-index-langkah-section">
       <div class="container">
-        <div class="text-center mb-5">
-          <span class="text-uppercase fw-bold small text-muted">Alur layanan</span>
-          <h2 class="section-title mt-2">Proses pelaporan terpantau</h2>
-          <p class="text-muted mb-0">Tiga tahap untuk mengirim dan memantau laporan.</p>
+        <div class="text-center guest-index-section-heading">
+          <h2 class="section-title">Langkah Pelaporan</h2>
         </div>
-        <div class="row g-4">
+        <div class="row g-3 guest-index-steps-grid">
           <div class="col-md-4">
             <article class="step-box h-100">
               <span class="step-number">1</span>
-              <div class="step-icon"><i class="bi bi-pencil-square"></i></div>
-              <h3 class="h5 mt-3">Isi formulir</h3>
-              <p class="mb-0">Lengkapi identitas, kategori, kronologi, dan bukti pendukung.</p>
+              <div class="step-icon"><i class="bi bi-search" aria-hidden="true"></i></div>
+              <h3>Periksa Kelengkapan</h3>
+              <p>Siapkan kronologi dan bukti transaksi yang relevan.</p>
             </article>
           </div>
           <div class="col-md-4">
             <article class="step-box h-100">
               <span class="step-number">2</span>
-              <div class="step-icon"><i class="bi bi-ticket-detailed"></i></div>
-              <h3 class="h5 mt-3">Simpan nomor tiket</h3>
-              <p class="mb-0">Nomor tiket unik diberikan setelah laporan berhasil dikirim.</p>
+              <div class="step-icon"><i class="bi bi-pencil-square" aria-hidden="true"></i></div>
+              <h3>Buat &amp; Kirim Laporan</h3>
+              <p>Isi formulir dengan informasi yang benar dan jelas.</p>
             </article>
           </div>
           <div class="col-md-4">
             <article class="step-box h-100">
               <span class="step-number">3</span>
-              <div class="step-icon"><i class="bi bi-chat-left-text"></i></div>
-              <h3 class="h5 mt-3">Pantau tanggapan</h3>
-              <p class="mb-0">Gunakan nomor tiket untuk melihat status dan tanggapan petugas.</p>
+              <div class="step-icon"><i class="bi bi-ticket-detailed" aria-hidden="true"></i></div>
+              <h3>Simpan Nomor Laporan</h3>
+              <p>Gunakan nomor tiket untuk memantau perkembangan laporan.</p>
             </article>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="guest-index-tentang-section py-5">
+    <section class="guest-index-tentang-section">
       <div class="container">
-        <div class="row align-items-center g-4">
-          <div class="col-lg-7">
-            <span class="text-uppercase fw-bold small text-muted">Layanan</span>
-            <h2 class="section-title mt-2">Satu portal untuk dua kebutuhan</h2>
-            <p class="text-muted">Sampaikan laporan melalui formulir dan periksa perkembangannya kapan saja menggunakan nomor tiket.</p>
-            <div class="d-flex flex-wrap gap-3">
-              <a href="/form" class="btn btn-lg guest-index-report-btn text-white"><i class="bi bi-file-earmark-plus me-2"></i>Buat Laporan</a>
-              <a href="/status" class="btn btn-lg btn-outline-dark"><i class="bi bi-clipboard2-check me-2"></i>Cek Status Laporan</a>
-            </div>
+        <h2 class="section-title text-center">Tentang Pusat Laporan</h2>
+        <div class="accordion guest-index-accordion mx-auto" id="aboutList">
+          <div class="accordion-item">
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#aboutOne" aria-expanded="false" aria-controls="aboutOne">Apa itu Pusat Laporan?</button></h3>
+            <div id="aboutOne" class="accordion-collapse collapse" data-bs-parent="#aboutList"><div class="accordion-body">Pusat Laporan adalah layanan independen untuk mengirim informasi dugaan penipuan digital dan memantau status laporan menggunakan nomor tiket.</div></div>
           </div>
-          <div class="col-lg-5 text-center">
-            <img src="/media/image_2.png" alt="Materi visual dari aset sumber" class="img-fluid" style="max-width:300px">
-            <p class="small text-muted mt-3 mb-0">Materi visual dari aset yang tersedia di repository.</p>
+          <div class="accordion-item">
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#aboutTwo" aria-expanded="false" aria-controls="aboutTwo">Laporan apa yang dapat disampaikan?</button></h3>
+            <div id="aboutTwo" class="accordion-collapse collapse" data-bs-parent="#aboutList"><div class="accordion-body">Kategori yang tersedia meliputi penipuan digital, dugaan penipuan investasi atau trading, penipuan jual beli atau marketplace, penyalahgunaan data atau akun, keluhan layanan, dan kategori lainnya.</div></div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#aboutThree" aria-expanded="false" aria-controls="aboutThree">Informasi apa yang perlu disiapkan?</button></h3>
+            <div id="aboutThree" class="accordion-collapse collapse" data-bs-parent="#aboutList"><div class="accordion-body">Siapkan identitas dan kontak yang dapat dihubungi, kategori, judul, kronologi, tanggal atau lokasi kejadian jika diketahui, serta bukti pendukung yang relevan.</div></div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#aboutFour" aria-expanded="false" aria-controls="aboutFour">Bagaimana cara mengirim laporan?</button></h3>
+            <div id="aboutFour" class="accordion-collapse collapse" data-bs-parent="#aboutList"><div class="accordion-body">Pilih Lapor Sekarang, lengkapi kolom wajib, setujui pemrosesan data, lalu kirim formulir. Sistem akan memberikan nomor tiket setelah laporan berhasil disimpan.</div></div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#aboutFive" aria-expanded="false" aria-controls="aboutFive">Bagaimana laporan dipantau?</button></h3>
+            <div id="aboutFive" class="accordion-collapse collapse" data-bs-parent="#aboutList"><div class="accordion-body">Buka menu Cek Laporan dan masukkan nomor tiket. Halaman publik menampilkan status, riwayat status, serta tanggapan yang tersedia.</div></div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="guest-index-privasi-section py-5">
+    <section class="guest-index-privasi-section">
       <div class="container">
-        <h2 class="section-title text-center">Privasi dan keamanan laporan</h2>
-        <div class="guest-index-privasi-content mx-auto" style="max-width:900px">
-          <p>Informasi identitas, kontak, alamat IP, informasi perangkat, dan bukti pendukung hanya tersedia bagi administrator yang memiliki sesi akses. Halaman cek status publik hanya menampilkan ringkasan status, riwayat, dan tanggapan melalui nomor tiket.</p>
-          <p class="mb-0">Simpan nomor tiket secara pribadi. Jangan cantumkan kata sandi, PIN, OTP, atau data autentikasi rahasia dalam formulir maupun bukti pendukung.</p>
+        <h2 class="section-title text-center">Kebijakan Privasi</h2>
+        <div class="guest-index-privasi-content mx-auto">
+          <article class="guest-index-privacy-summary">
+            <div class="guest-index-privacy-icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></div>
+            <div><h3>Keamanan Data Pengguna</h3><p class="mb-0">Akses informasi pribadi dibatasi untuk administrator yang memiliki sesi akses.</p></div>
+          </article>
+          <article class="guest-index-privacy-detail">
+            <h3>Pengumpulan Data Pribadi</h3>
+            <p>Untuk menerima dan menindaklanjuti laporan, sistem memproses informasi yang dikirim melalui formulir, termasuk nama, nomor kontak, email jika diisi, kronologi, tanggal atau lokasi kejadian, dan bukti pendukung.</p>
+            <p>Sistem juga mencatat alamat IP koneksi, waktu pengiriman, perkiraan lokasi jaringan, penyedia jaringan, serta informasi browser dan perangkat yang tersedia. Lokasi jaringan merupakan perkiraan, bukan alamat rumah atau alamat jalan.</p>
+            <p class="mb-0">Halaman cek status publik hanya menampilkan ringkasan laporan, riwayat status, dan tanggapan melalui nomor tiket. Simpan nomor tiket secara pribadi dan jangan mengirimkan kata sandi, PIN, atau OTP.</p>
+          </article>
         </div>
       </div>
     </section>
 
-    <section class="guest-index-faq-section py-5">
+    <section class="guest-index-faq-section">
       <div class="container">
-        <h2 class="section-title text-center mb-4">Pertanyaan umum</h2>
-        <div class="accordion mx-auto" id="faqList" style="max-width:900px">
+        <h2 class="section-title text-center">FAQ <i class="bi bi-question-circle ms-1" aria-hidden="true"></i></h2>
+        <div class="accordion guest-index-accordion guest-index-faq-list mx-auto" id="faqList">
           <div class="accordion-item">
-            <h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faqOne" aria-expanded="true" aria-controls="faqOne">Bagaimana cara melihat perkembangan laporan?</button></h3>
-            <div id="faqOne" class="accordion-collapse collapse show" data-bs-parent="#faqList"><div class="accordion-body">Buka menu Cek Status, lalu masukkan nomor tiket yang diterima setelah laporan berhasil dikirim.</div></div>
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqOne" aria-expanded="false" aria-controls="faqOne">Apakah laporan ini menggantikan laporan kepada polisi atau OJK?</button></h3>
+            <div id="faqOne" class="accordion-collapse collapse" data-bs-parent="#faqList"><div class="accordion-body">Tidak. Pusat Laporan merupakan layanan independen dan bukan kanal resmi OJK, kepolisian, atau instansi pemerintah. Untuk penanganan resmi, sampaikan laporan melalui kanal resmi lembaga yang berwenang.</div></div>
           </div>
           <div class="accordion-item">
-            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqTwo" aria-expanded="false" aria-controls="faqTwo">Apakah saya perlu menyimpan nomor tiket?</button></h3>
-            <div id="faqTwo" class="accordion-collapse collapse" data-bs-parent="#faqList"><div class="accordion-body">Ya. Nomor tiket diperlukan untuk membuka ringkasan status dan tanggapan. Simpan secara pribadi.</div></div>
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqTwo" aria-expanded="false" aria-controls="faqTwo">Bagaimana jika saya tidak mengetahui nama aplikasi atau website?</button></h3>
+            <div id="faqTwo" class="accordion-collapse collapse" data-bs-parent="#faqList"><div class="accordion-body">Tuliskan informasi yang Anda ketahui, seperti alamat tautan, nama akun, nomor kontak, nama rekening, waktu kejadian, atau ciri layanan. Lampirkan bukti yang tersedia.</div></div>
           </div>
           <div class="accordion-item">
-            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqThree" aria-expanded="false" aria-controls="faqThree">Apakah portal ini merupakan situs resmi OJK?</button></h3>
-            <div id="faqThree" class="accordion-collapse collapse" data-bs-parent="#faqList"><div class="accordion-body">Tidak. Pusat Laporan ini merupakan layanan independen dan bukan situs resmi OJK atau instansi pemerintah. Untuk tindakan resmi, hubungi instansi berwenang melalui kanal resminya.</div></div>
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqThree" aria-expanded="false" aria-controls="faqThree">Apakah saya berhak mendapatkan ganti rugi dari pihak yang dilaporkan?</button></h3>
+            <div id="faqThree" class="accordion-collapse collapse" data-bs-parent="#faqList"><div class="accordion-body">Hak ganti rugi bergantung pada fakta, proses, dan keputusan pihak berwenang. Pengiriman laporan melalui portal ini tidak menetapkan hak ganti rugi.</div></div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqFour" aria-expanded="false" aria-controls="faqFour">Apakah uang saya pasti kembali jika melapor?</button></h3>
+            <div id="faqFour" class="accordion-collapse collapse" data-bs-parent="#faqList"><div class="accordion-body">Tidak ada jaminan pengembalian dana. Segera hubungi bank atau penyedia pembayaran melalui kanal resminya dan ikuti prosedur pelaporan yang berlaku.</div></div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqFive" aria-expanded="false" aria-controls="faqFive">Mengapa pelaporan sangat penting?</button></h3>
+            <div id="faqFive" class="accordion-collapse collapse" data-bs-parent="#faqList"><div class="accordion-body">Kronologi dan bukti yang tersusun dapat membantu pencatatan serta peninjauan informasi oleh pengelola layanan dan menjadi bahan saat Anda menghubungi lembaga resmi.</div></div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqSix" aria-expanded="false" aria-controls="faqSix">Mengapa proses penanganan membutuhkan waktu?</button></h3>
+            <div id="faqSix" class="accordion-collapse collapse" data-bs-parent="#faqList"><div class="accordion-body">Setiap laporan perlu diperiksa berdasarkan informasi dan bukti yang tersedia. Waktu peninjauan dapat berbeda sesuai kelengkapan data dan kebutuhan tindak lanjut.</div></div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqSeven" aria-expanded="false" aria-controls="faqSeven">Bagaimana mengetahui perkembangan laporan saya?</button></h3>
+            <div id="faqSeven" class="accordion-collapse collapse" data-bs-parent="#faqList"><div class="accordion-body">Gunakan nomor tiket pada menu Cek Laporan. Simpan nomor tersebut karena diperlukan untuk membuka ringkasan status dan tanggapan.</div></div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqEight" aria-expanded="false" aria-controls="faqEight">Bagaimana menghindari penipuan lanjutan setelah melapor?</button></h3>
+            <div id="faqEight" class="accordion-collapse collapse" data-bs-parent="#faqList"><div class="accordion-body">Waspadai pihak yang mengaku dapat mengembalikan dana dengan meminta biaya, kata sandi, PIN, atau OTP. Verifikasi setiap komunikasi melalui kanal resmi lembaga terkait.</div></div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqNine" aria-expanded="false" aria-controls="faqNine">Apa yang perlu saya lakukan setelah laporan terkirim?</button></h3>
+            <div id="faqNine" class="accordion-collapse collapse" data-bs-parent="#faqList"><div class="accordion-body">Simpan nomor tiket, simpan salinan bukti asli, pantau status, dan hubungi bank atau lembaga resmi yang relevan bila terdapat transaksi keuangan yang perlu segera ditangani.</div></div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqTen" aria-expanded="false" aria-controls="faqTen">Bagaimana jika formulir laporan mengalami kendala?</button></h3>
+            <div id="faqTen" class="accordion-collapse collapse" data-bs-parent="#faqList"><div class="accordion-body">Pastikan seluruh kolom wajib telah diisi, ukuran setiap gambar tidak melebihi 1 MB, format gambar JPG, PNG, atau WEBP, dan koneksi internet stabil. Anda dapat mencoba mengirim kembali setelah memeriksa data.</div></div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="guest-index-hubungi-section">
+      <div class="container">
+        <h2 class="section-title text-center">Akses Layanan</h2>
+        <div class="guest-index-contact-list mx-auto">
+          <a class="guest-index-contact-link" href="/form"><span class="guest-index-contact-icon"><i class="bi bi-telephone" aria-hidden="true"></i></span><span><strong>Lapor Sekarang</strong><small>Kirim informasi dan bukti pendukung</small></span><i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i></a>
+          <a class="guest-index-contact-link" href="/status"><span class="guest-index-contact-icon"><i class="bi bi-envelope-paper" aria-hidden="true"></i></span><span><strong>Cek Laporan</strong><small>Pantau status dengan nomor tiket</small></span><i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i></a>
+        </div>
+        <p class="guest-index-contact-note text-center">Portal ini dikelola secara independen dan bukan bagian dari OJK atau instansi pemerintah.</p>
       </div>
     </section>
   </main>
 
   <footer class="py-4">
     <div class="container text-center">
-      <img src="/media/image_1.png" alt="Aset visual repository" style="width:180px;max-width:70%;height:auto" class="mb-3">
       <p class="mb-1">© <span id="currentYear"></span> Pusat Laporan</p>
       <p class="small mb-0">Layanan pelaporan independen. Bukan kanal resmi lembaga pemerintah.</p>
     </div>
   </footer>
 
-  <script src="/js/script_0.js?v=shared-header-20261205-01"></script>
-  <script src="/js/script_1.js?v=shared-header-20261205-01"></script>
-  <script src="/js/script_2.js?v=shared-header-20261205-01"></script>
-  <script src="/js/script_3.js?v=shared-header-20261205-01"></script>
-  <script src="/js/script_4.js?v=shared-header-20261205-01"></script>
+  <script src="/js/script_0.js?v=layout-20261206-01"></script>
+  <script src="/js/script_1.js?v=layout-20261206-01"></script>
+  <script src="/js/script_2.js?v=layout-20261206-01"></script>
+  <script src="/js/script_3.js?v=layout-20261206-01"></script>
+  <script src="/js/script_4.js?v=layout-20261206-01"></script>
   <script>document.getElementById("currentYear").textContent = new Date().getFullYear();</script>
 </body>
 </html>
