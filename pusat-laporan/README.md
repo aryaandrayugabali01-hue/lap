@@ -31,7 +31,7 @@ Aplikasi independen untuk menerima laporan, menanggapi laporan melalui petugas, 
 - Admin: `/admin`
 - Health: `/api/health`
 
-Worker menyajikan aset portal dari direktori `pusat-laporan/` pada branch `main` melalui raw GitHub, dengan cache edge Cloudflare untuk aset pengguna. Perubahan kode Worker harus dipublikasikan ulang; aset statis diperbarui mengikuti cache maksimum 5 menit.
+Worker menyajikan beranda dari `pusat-laporan/index.html` dan aset root `css/`, `js/`, `fonts/`, serta `media/` dari commit Git yang dipatok melalui jsDelivr, dengan fallback ke GitHub Raw pada commit yang sama. Beranda HTML divalidasi ulang setiap kunjungan; aset statis memakai cache versi immutable. Rute `/form`, `/status`, dan `/admin` tetap dilayani dari folder masing-masing.
 
 ## Pengaturan wajib untuk login admin
 
@@ -49,21 +49,49 @@ Server mencatat IP koneksi yang diterima Cloudflare, waktu laporan, perkiraan ne
 
 Formulir memberi tahu pelapor tentang pencatatan metadata ini. Public ticket lookup tidak mengembalikan IP, kontak, User-Agent, atau lampiran. Nomor tiket merupakan kunci akses ringkasan status dan harus dijaga secara pribadi.
 
-## Struktur utama
+## Struktur portal root
+
+Beranda publik memakai struktur aset dari repository secara langsung:
 
 ```text
 pusat-laporan/
-├── README.md
-├── _worker.js
-├── _headers
+├── index.html
+├── css/
+│   ├── style_0.css
+│   ├── style_1.css
+│   ├── style_2.css
+│   ├── style_3.css
+│   ├── style_4.css
+│   ├── style_5.css
+│   └── style_6.css
+├── js/
+│   ├── script_0.js
+│   ├── script_1.js
+│   ├── script_2.js
+│   ├── script_3.js
+│   └── script_4.js
+├── fonts/
+│   ├── font_0.woff2
+│   ├── font_1.woff2
+│   ├── font_2.eot
+│   ├── font_3.woff2
+│   ├── font_4.woff
+│   └── font_5.ttf
+├── media/
+│   ├── image_0.ico
+│   ├── image_1.png
+│   ├── image_2.png
+│   ├── image_3.png
+│   ├── image_4.png
+│   └── image_5.jpg
 ├── user/
-│   ├── index.html
 │   ├── form.html
 │   ├── status.html
-│   ├── css/
 │   ├── js/
-│   ├── fonts/
-│   └── media/
+│   │   ├── form.js
+│   │   └── status.js
+│   └── css/
+│       └── app.css
 ├── admin/
 │   ├── index.html
 │   ├── css/
