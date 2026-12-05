@@ -13,7 +13,7 @@ const MAX_TOTAL_IMAGE_BYTES = MAX_IMAGE_BYTES * MAX_IMAGES;
 const LOGIN_MAX_ATTEMPTS = 5;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_COOLDOWN_MS = 15 * 60 * 1000;
-const ASSET_VERSION = "52274ce62ca83ba0d664f811febe33d2975326dd";
+const ASSET_VERSION = "a97dbff490aef24d8899d89c4bdb6187cd8fe33f";
 const ASSET_CDN_BASE = "https://cdn.jsdelivr.net/gh/aryaandrayugabali01-hue/lap@"+ASSET_VERSION+"/pusat-laporan";
 
 function json(data, status = 200, headers = {}) {
