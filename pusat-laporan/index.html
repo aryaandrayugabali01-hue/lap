@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#660000">
+  <meta name="theme-color" content="#123c36">
   <meta name="description" content="Portal untuk menyampaikan laporan dan memantau tindak lanjut melalui nomor tiket.">
   <title>Pusat Laporan</title>
   <link rel="icon" type="image/x-icon" href="/media/image_0.ico">
@@ -16,25 +16,32 @@
   <link rel="stylesheet" href="/css/style_6.css?v=source-assets-1">
 </head>
 <body>
-  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
-    <div class="container py-2">
-      <a class="navbar-brand d-flex align-items-center gap-2" href="/">
-        <img src="/media/image_1.png" alt="Identitas visual dari aset sumber" style="width:170px;max-width:44vw;height:auto">
-        <span class="fw-bold text-dark border-start ps-2">Pusat Laporan</span>
-      </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Buka navigasi">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="mainNav">
-        <div class="navbar-nav ms-auto align-items-lg-center">
-          <a class="nav-link active" href="/">Beranda</a>
+  <header class="site-header">
+    <nav class="navbar navbar-expand-lg navbar-dark site-navbar">
+      <div class="container site-header-container">
+        <a class="navbar-brand site-brand" href="/" aria-label="Pusat Laporan, Beranda">
+          <span class="site-brand-icon"><i class="bi bi-chat-square-text-fill" aria-hidden="true"></i></span>
+          <span class="site-brand-title">Pusat Laporan</span>
+        </a>
+        <button class="navbar-toggler site-navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#siteMainNav" aria-controls="siteMainNav" aria-expanded="false" aria-label="Buka navigasi">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="siteMainNav">
+          <div class="navbar-nav ms-auto align-items-lg-center site-nav-links">
+          <a class="nav-link active" aria-current="page" href="/">Beranda</a>
           <a class="nav-link" href="/form">Buat Laporan</a>
           <a class="nav-link" href="/status">Cek Status</a>
-          <a class="btn btn-lg guest-index-report-btn text-white ms-lg-3 mt-2 mt-lg-0" href="/form">Kirim Laporan</a>
+          <a class="nav-link" href="/admin">Admin</a>
+            <a class="btn site-header-cta ms-lg-3" href="/form"><i class="bi bi-send me-2" aria-hidden="true"></i>Kirim Laporan</a>
+          </div>
+          <div id="admin-account" class="site-admin-account d-none">
+            <span><i class="bi bi-person-circle me-1" aria-hidden="true"></i>Administrator</span>
+            <button id="logout-button" class="btn btn-sm site-logout-button" type="button">Keluar</button>
+          </div>
         </div>
       </div>
-    </div>
-  </nav>
+    </nav>
+  </header>
 
   <main>
     <section class="hero guest-index-hero-section">
