@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#123c36">
+  <title>Buat Laporan | Pusat Laporan</title>
+  <link rel="stylesheet" href="./css/style_0.css">
+  <link rel="stylesheet" href="./css/style_1.css">
+  <link rel="stylesheet" href="./css/style_2.css">
+  <link rel="stylesheet" href="./css/style_6.css">
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark app-navbar">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="./index.html"><span class="brand-mark"><i class="bi bi-chat-square-text-fill"></i></span><span>Pusat Laporan</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Buka navigasi"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <div class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+          <a class="nav-link" href="./index.html">Beranda</a><a class="nav-link active" href="./form.html">Buat Laporan</a><a class="nav-link" href="./status.html">Cek Status</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page-shell py-5">
+    <div class="container form-container">
+      <div class="page-heading mb-4">
+        <a class="back-link" href="./index.html"><i class="bi bi-arrow-left me-1"></i>Kembali ke Beranda</a>
+        <span class="eyebrow eyebrow-light d-block mt-4">FORMULIR PELAPORAN</span>
+        <h1 class="section-title mt-2">Buat Laporan</h1>
+        <p class="text-muted mb-0">Isi informasi yang diperlukan dengan jelas. Kolom bertanda * wajib diisi.</p>
+      </div>
+
+      <form id="report-form" class="form-card" enctype="multipart/form-data" novalidate>
+        <section class="form-section">
+          <div class="form-section-heading"><span class="section-number">01</span><div><h2>Identitas Pelapor</h2><p>Informasi kontak untuk keperluan tindak lanjut.</p></div></div>
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label" for="full_name">Nama lengkap *</label><input class="form-control" id="full_name" name="full_name" autocomplete="name" maxlength="120" required placeholder="Masukkan nama lengkap"></div>
+            <div class="col-md-6"><label class="form-label" for="phone">Nomor WhatsApp *</label><input class="form-control" id="phone" name="phone" autocomplete="tel" inputmode="tel" maxlength="30" required placeholder="Contoh: 08xxxxxxxxxx"></div>
+            <div class="col-12"><label class="form-label" for="email">Email <span class="optional-label">Opsional</span></label><input class="form-control" id="email" name="email" type="email" autocomplete="email" maxlength="160" placeholder="nama@email.com"></div>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="form-section-heading"><span class="section-number">02</span><div><h2>Informasi Laporan</h2><p>Pilih kategori dan jelaskan kejadian yang dilaporkan.</p></div></div>
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label" for="category">Kategori laporan *</label><select class="form-select" id="category" name="category" required><option value="">Pilih kategori</option><option>Penipuan digital</option><option>Dugaan penipuan investasi atau trading</option><option>Penipuan jual beli atau marketplace</option><option>Penyalahgunaan data atau akun</option><option>Keluhan layanan</option><option>Lainnya</option></select></div>
+            <div class="col-md-6"><label class="form-label" for="incident_date">Tanggal kejadian</label><input class="form-control" id="incident_date" name="incident_date" type="date"></div>
+            <div class="col-12"><label class="form-label" for="title">Judul laporan *</label><input class="form-control" id="title" name="title" maxlength="180" required placeholder="Ringkas masalah yang Anda alami"></div>
+            <div class="col-12"><label class="form-label" for="incident_location">Lokasi kejadian</label><input class="form-control" id="incident_location" name="incident_location" maxlength="180" placeholder="Kota, wilayah, atau platform terkait"></div>
+            <div class="col-12"><label class="form-label" for="description">Kronologi dan detail laporan *</label><textarea class="form-control" id="description" name="description" rows="6" minlength="20" maxlength="10000" required placeholder="Jelaskan kronologi secara berurutan, waktu kejadian, pihak yang terkait, dan informasi lain yang relevan."></textarea><div class="form-text">Minimal 20 karakter. Jangan masukkan kata sandi, PIN, OTP, atau data autentikasi rahasia.</div></div>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="form-section-heading"><span class="section-number">03</span><div><h2>Bukti Pendukung</h2><p>Unggah beberapa gambar sebagai lampiran laporan.</p></div></div>
+          <label class="upload-zone" for="evidence">
+            <span class="upload-icon"><i class="bi bi-cloud-arrow-up"></i></span>
+            <strong>Pilih gambar bukti</strong>
+            <span>Format JPG, PNG, atau WEBP. Maksimal 5 gambar, 1 MB per gambar.</span>
+            <span class="btn btn-outline-success mt-2">Pilih Gambar</span>
+          </label>
+          <input class="visually-hidden" id="evidence" name="evidence" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          <div id="image-preview" class="image-preview-grid mt-3" aria-live="polite"></div>
+          <div class="form-text mt-2">Pastikan gambar relevan. Samarkan nomor rekening, nomor identitas, alamat, atau data pribadi lain yang tidak diperlukan.</div>
+        </section>
+
+        <section class="form-section">
+          <div class="privacy-consent">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="consent" name="consent" value="yes" required>
+              <label class="form-check-label" for="consent">Saya menyatakan informasi yang diberikan benar dan menyetujui pemrosesan data untuk menangani laporan ini. *</label>
+            </div>
+            <p class="small text-muted mb-0 mt-2">Untuk keamanan dan audit, sistem mencatat alamat IP, waktu pengiriman, perkiraan lokasi jaringan, serta informasi browser dan perangkat yang dapat dideteksi. Data teknis tersebut hanya ditampilkan kepada admin berwenang dan tidak ditampilkan pada halaman cek status.</p>
+          </div>
+        </section>
+
+        <div class="form-actions d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+          <span class="small text-muted"><i class="bi bi-lock-fill me-1"></i>Data laporan tidak dipublikasikan.</span>
+          <button class="btn btn-accent btn-lg" type="submit" id="submit-report"><i class="bi bi-send me-2"></i>Kirim Laporan</button>
+        </div>
+        <div id="form-message" class="mt-3" aria-live="polite"></div>
+      </form>
+
+      <div id="ticket-success" class="success-card d-none mt-4">
+        <div class="success-icon"><i class="bi bi-check-lg"></i></div>
+        <h2>Laporan berhasil dikirim</h2>
+        <p>Simpan nomor tiket berikut. Nomor ini diperlukan untuk melihat status dan tanggapan laporan.</p>
+        <div class="ticket-display" id="created-ticket">RPT-000000</div>
+        <button class="btn btn-outline-success" type="button" id="copy-ticket"><i class="bi bi-copy me-2"></i>Salin Nomor Tiket</button>
+        <a class="btn btn-accent ms-sm-2 mt-2 mt-sm-0" href="./status.html">Cek Status Laporan</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="app-footer"><div class="container d-flex flex-column flex-md-row justify-content-between gap-2"><span>© <span data-current-year></span> Pusat Laporan</span><span>Layanan independen, bukan kanal resmi lembaga pemerintah</span></div></footer>
+  <script src="./js/script_0.js"></script><script src="./js/script_1.js"></script><script src="./js/script_2.js"></script><script src="./js/script_3.js"></script><script src="./js/app.js"></script><script src="./js/form.js"></script>
+</body>
+</html>
