@@ -152,3 +152,60 @@ body:has(.guest-index-hero-section) footer p{line-height:1.45}
  .guest-index-langkah-section .step-box h3{font-size:1.05rem}
  .guest-index-tentang-section,.guest-index-privasi-section,.guest-index-faq-section,.guest-index-hubungi-section{padding-top:28px;padding-bottom:30px}
 }
+
+
+/* Privacy policy: one bounded white panel with its own full-content scroll area. */
+.guest-index-privasi-section{padding:18px 0 22px;background:#fff3f5}
+.guest-index-privasi-section .section-title{margin-bottom:5px}
+.guest-index-privacy-hint{margin:0 auto 12px;color:#76696b;font-size:.75rem}
+.guest-index-privasi-content{
+  display:block;
+  max-width:900px;
+  height:310px;
+  max-height:310px;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  scrollbar-gutter:stable;
+  padding:14px 16px 18px;
+  border:1px solid rgba(133,9,20,.08);
+  border-radius:13px;
+  background:#fff;
+  box-shadow:0 3px 12px rgba(40,13,18,.055);
+  scroll-behavior:smooth;
+}
+.guest-index-privasi-content:focus-visible{outline:2px solid rgba(133,9,20,.42);outline-offset:3px}
+.guest-index-privasi-content::-webkit-scrollbar{width:6px}
+.guest-index-privasi-content::-webkit-scrollbar-track{border-radius:8px;background:#f7e9ec}
+.guest-index-privasi-content::-webkit-scrollbar-thumb{border-radius:8px;background:#b96d76}
+.guest-index-privacy-summary{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  margin:0 0 14px;
+  padding:9px 4px 13px;
+  border:0;
+  border-bottom:1px solid #f0dfe2;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.guest-index-privacy-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;color:#850914;font-size:2rem}
+.guest-index-privacy-summary h3{margin:0 0 3px;color:#241a1b;font-size:.98rem;font-weight:750}
+.guest-index-privacy-summary p{margin:0;color:#65585a;font-size:.78rem;line-height:1.45}
+.guest-index-privacy-scroll h3{margin:13px 0 5px;color:#72070f;font-size:.88rem;font-weight:750}
+.guest-index-privacy-scroll h3:first-child{margin-top:0}
+.guest-index-privacy-scroll p{margin:0 0 9px;color:#514649;font-size:.78rem;line-height:1.58}
+.guest-index-contact-icon{overflow:hidden;background:#fff}
+.guest-index-contact-icon img{display:block;width:36px;height:36px;object-fit:contain;border-radius:50%}
+@media(max-width:767.98px){
+ .guest-index-privasi-content{height:285px;max-height:285px;padding:12px 13px 16px}
+ .guest-index-privacy-summary{gap:10px;padding-bottom:11px}
+ .guest-index-privacy-icon{flex-basis:38px;width:38px;height:38px;font-size:1.8rem}
+ .guest-index-privacy-scroll h3{font-size:.84rem}
+ .guest-index-privacy-scroll p{font-size:.76rem;line-height:1.55}
+ .guest-index-privacy-hint{font-size:.7rem}
+}
+@media(prefers-reduced-motion:reduce){.guest-index-privasi-content{scroll-behavior:auto}}
