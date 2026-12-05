@@ -176,3 +176,36 @@ footer {
  .site-brand-icon{width:40px;height:40px;flex-basis:40px}
  .site-navbar .navbar-toggler{padding:8px 10px}
 }
+
+
+/* Shared light header treatment, kept consistent on home, form, status and admin. */
+.site-header{background:#fff;box-shadow:0 2px 12px rgba(61,18,24,.07);border-bottom:1px solid #f1e3e5}
+.site-navbar{background:#fff!important;min-height:80px}
+.site-header-container{min-height:80px}
+.site-brand{color:#2a2021!important}
+.site-brand:hover{color:#2a2021!important}
+.site-brand-icon{width:48px;height:48px;flex-basis:48px;border-radius:3px;background:#a70c18;color:#fff;box-shadow:none}
+.site-brand-title{display:block;color:#2a2021;font-size:1.1rem;line-height:1.15;letter-spacing:-.02em}
+.site-brand-title::after{content:"LAYANAN PELAPORAN INDEPENDEN";display:block;margin-top:3px;color:#65595a;font-size:.55rem;font-weight:600;letter-spacing:.055em;line-height:1.2}
+.site-navbar .navbar-toggler{border-color:#d6c5c7;background:#fff}
+.site-navbar .navbar-toggler-icon{filter:invert(1)}
+.site-navbar .navbar-nav .nav-link{color:#4b3a3c}
+.site-navbar .navbar-nav .nav-link:hover,.site-navbar .navbar-nav .nav-link:focus{background:#fff0f2;color:#800812}
+.site-navbar .navbar-nav .nav-link.active{background:#fff0f2;color:#800812}
+.site-header-cta{border-color:#8a0712;background:#8a0712;color:#fff!important;box-shadow:none}
+.site-header-cta:hover,.site-header-cta:focus{border-color:#69050d;background:#69050d;color:#fff!important}
+.site-admin-account{color:#463638;border-left-color:#eadde0}
+.site-logout-button{border-color:#9a7d81;color:#6b1a23}
+.site-logout-button:hover,.site-logout-button:focus{background:#fff0f2;color:#6b1a23;border-color:#8a0712}
+@media(max-width:991.98px){
+ .site-navbar{min-height:70px}
+ .site-header-container{min-height:70px}
+ .site-navbar .navbar-collapse{padding:0 0 14px;background:#fff}
+ .site-nav-links{padding-top:8px}
+ .site-navbar .navbar-nav .nav-link{border-radius:8px}
+ .site-admin-account{border-top-color:#eadde0}
+}
+@media(max-width:380px){
+ .site-brand-title{font-size:.96rem}
+ .site-brand-title::after{font-size:.48rem}
+}
