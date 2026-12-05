@@ -7,8 +7,7 @@
 @font-face {
   font-display: block;
   font-family: "bootstrap-icons";
-  src: url("../fonts/font_0.woff2?v=52274ce") format("woff2"),
-url("https://iasc.ojk.go.id/assets/guest/font/bootstrap-icons.woff?1fa40e8900654d2863d011707b9fb6f2") format("woff");
+  src: url("../fonts/font_0.woff2?v=52274ce") format("woff2");
 }
 
 .bi::before,
