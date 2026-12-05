@@ -253,10 +253,10 @@ async function handleApi(request, env, url) {
     let body;
     try { body = await request.json(); } catch { return error("Permintaan login tidak valid."); }
     const supplied = clean(body.password, 512);
-    const settings = await db.prepare("SELECT password_hash FROM admin_settings WHERE id=1").first();
-    if (!settings?.password_hash) return error("Akun admin belum diinisialisasi.", 503);
+    const expectedHashValue = env.ADMIN_PASSWORD_HASH || "";
+    if (!/^[a-f0-9]{64}$/i.test(expectedHashValue)) return error("Kredensial admin belum dikonfigurasi di Cloudflare.", 503);
     const suppliedHash = hexToBytes(await sha256Hex(supplied));
-    const expectedHash = hexToBytes(settings.password_hash);
+    const expectedHash = hexToBytes(expectedHashValue);
     if (!constantTimeEqual(suppliedHash, expectedHash)) return error("Kunci akses admin salah.", 401);
     const session = await createAdminToken(db);
     return json({ token: session.token, expires_at: session.expires_at });
@@ -347,11 +347,15 @@ async function handleApi(request, env, url) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/")) {
       try { return await handleApi(request, env, url); }
       catch (err) { console.error("API failure", err); return error("Terjadi kesalahan pada layanan.", 500); }
+    }
+    const lowerPath = url.pathname.toLowerCase();
+    if (lowerPath.startsWith("/worker/") || lowerPath.endsWith(".md") || lowerPath === "/_worker.js" || lowerPath === "/_headers") {
+      return new Response("Not found", { status: 404 });
     }
     const routes = {
       "/": "/user/index.html",
@@ -362,9 +366,35 @@ export default {
       "/admin": "/admin/index.html",
       "/admin/": "/admin/index.html"
     };
-    const target = new URL(url);
-    target.pathname = routes[url.pathname] || url.pathname;
-    if (!env.ASSETS) return new Response("Static asset binding ASSETS belum dikonfigurasi.", { status: 503 });
-    return env.ASSETS.fetch(new Request(target, request));
+    const targetPath = routes[url.pathname] || url.pathname;
+    if (env.ASSETS) return env.ASSETS.fetch(new Request(new URL(targetPath, request.url), request));
+    if (!/^\/(user|admin)\//.test(targetPath)) return new Response("Not found", { status: 404 });
+    if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
+    const isAdminAsset = targetPath.startsWith("/admin/");
+    const cacheKey = new Request(new URL(targetPath, request.url).toString(), { method: "GET" });
+    const cache = caches.default;
+    if (!isAdminAsset) {
+      const cached = await cache.match(cacheKey);
+      if (cached) return request.method === "HEAD" ? new Response(null, { status: cached.status, headers: cached.headers }) : cached;
+    }
+    const rawUrl = "https://raw.githubusercontent.com/aryaandrayugabali01-hue/lap/main/pusat-laporan" + targetPath;
+    const upstream = await fetch(rawUrl, { headers: { "Accept": "*/*" } });
+    if (!upstream.ok) return new Response("Asset tidak ditemukan", { status: upstream.status === 404 ? 404 : 502 });
+    const extension = targetPath.split(".").pop().toLowerCase();
+    const mime = ({
+      html:"text/html; charset=utf-8", css:"text/css; charset=utf-8", js:"text/javascript; charset=utf-8",
+      woff2:"font/woff2", woff:"font/woff", eot:"application/vnd.ms-fontobject", ttf:"font/ttf",
+      png:"image/png", jpg:"image/jpeg", jpeg:"image/jpeg", webp:"image/webp", ico:"image/x-icon"
+    })[extension] || "application/octet-stream";
+    const headers = new Headers(upstream.headers);
+    headers.set("Content-Type", mime);
+    headers.set("X-Content-Type-Options", "nosniff");
+    headers.set("Referrer-Policy", "no-referrer");
+    headers.set("Cache-Control", isAdminAsset ? "private, no-store" : "public, max-age=300, stale-while-revalidate=86400");
+    const response = new Response(upstream.body, { status: 200, headers });
+    if (!isAdminAsset) {
+      try { ctx?.waitUntil(cache.put(cacheKey, response.clone())); } catch {}
+    }
+    return request.method === "HEAD" ? new Response(null, { status: response.status, headers: response.headers }) : response;
   }
 };
