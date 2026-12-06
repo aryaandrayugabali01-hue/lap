@@ -139,3 +139,43 @@ body{font-family:"Poppins",system-ui,-apple-system,sans-serif;color:var(--ink);b
  .loss-summary{align-items:flex-start;flex-direction:column}
  .loss-summary output{font-size:1.35rem}
 }
+
+/* Layout consistency: every numbered question section shares the same form surface.
+   Section 03 stays a plain section heading; only each individual transaction is a card. */
+.report-spec-form > .report-spec-section,
+.report-spec-form > .report-spec-section > .form-section-heading {
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+.report-spec-form > .report-spec-section {
+  border-left: 0;
+  border-right: 0;
+}
+.report-spec-form > .report-spec-section + .report-spec-section {
+  border-top: 1px solid #eee5e6;
+}
+.report-spec-form > .report-spec-section .form-section-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 0;
+  border: 0;
+}
+.report-spec-form > .report-spec-section #transaction-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.report-spec-form > .report-spec-section .transaction-card {
+  border: 1px solid #e9dfe1;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(55,20,26,.025);
+}
