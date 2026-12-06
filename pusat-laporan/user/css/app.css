@@ -93,9 +93,10 @@ body{font-family:"Poppins",system-ui,-apple-system,sans-serif;color:var(--ink);b
 
 /* Structured Judi & Trading report form */
 .report-spec-container{max-width:1000px}
-.report-scope-note{display:flex;gap:12px;align-items:flex-start;margin:0 0 18px;padding:15px 17px;border:1px solid #f0d5d9;border-left:4px solid #a20d1a;border-radius:11px;background:#fff7f8;color:#4b3336}
-.report-scope-note>i{color:#a20d1a;margin-top:3px}
-.report-scope-note p{margin:0;font-size:.84rem;line-height:1.6}
+.report-scope-note{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:12px;align-items:start;margin:0 0 18px;padding:15px 17px;border:1px solid #f0d5d9;border-left:4px solid #a20d1a;border-radius:11px;background:#fff7f8;color:#4b3336}
+.report-scope-note>i{grid-column:1;grid-row:1;color:#a20d1a;margin-top:3px}
+.report-scope-note p{grid-column:2;grid-row:1;min-width:0;margin:0;font-size:.84rem;line-height:1.6}
+.report-upload-limit{display:block;margin-top:6px;color:#77696c;font-size:.76rem;line-height:1.5}
 .report-spec-form{border-radius:17px}
 .report-spec-section{padding-top:23px;padding-bottom:24px}
 .report-spec-section+.report-spec-section{border-top:1px solid #eee5e6}
