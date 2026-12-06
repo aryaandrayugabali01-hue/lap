@@ -20,7 +20,7 @@ const REPORT_WINDOW_MS = 15 * 60 * 1000;
 const REPORT_COOLDOWN_MS = 15 * 60 * 1000;
 const ADMIN_SESSION_SECONDS = 8 * 60 * 60;
 const ADMIN_COOKIE = "__Host-pl_admin_session";
-const ASSET_VERSION = "d9e5a95c2f79cc5a21a09d0e36e0843e992768aa";
+const ASSET_VERSION = "992479eb6cbf93eb9dc89a4b6e6bbd6f066e4dd7";
 const ASSET_CDN_BASE = "https://cdn.jsdelivr.net/gh/aryaandrayugabali01-hue/lap@"+ASSET_VERSION+"/pusat-laporan";
 
 const SECURITY_HEADERS = {
@@ -333,7 +333,8 @@ async function handleApi(request, env, url) {
     }
 
     const lossModeProvided = details.loss_mode === "total" || details.loss_mode === "itemized";
-    const lossMode = lossModeProvided ? details.loss_mode : "itemized";
+    if (!lossModeProvided) return error("Pilih mode pelaporan kerugian.");
+    const lossMode = details.loss_mode;
     const platformName = clean(details.platform_name, 180);
     const reportedPerson = clean(details.reported_person, 180);
     const reportedLinks = clean(details.reported_links, 4000);
@@ -342,7 +343,7 @@ async function handleApi(request, env, url) {
     if (!platformName || platformName !== title || !Number.isFinite(Date.parse(incidentDateTime))) {
       return error("Nama platform dan tanggal/waktu kejadian wajib diisi.");
     }
-    if (lossModeProvided && sourceFunds.length < 5) return error("Sumber asal dana wajib dijelaskan dengan lengkap.");
+    if (sourceFunds.length < 5) return error("Sumber asal dana wajib dijelaskan dengan lengkap.");
 
     const senderBank = clean(details.sender_bank, 120);
     const senderAccount = clean(details.sender_account, 180);
