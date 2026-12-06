@@ -17,7 +17,7 @@ const pages = [
   { path: "/", marker: "Pusat Laporan" },
   { path: "/form", marker: 'id="source_funds"' },
   { path: "/status", marker: "Cek Status" },
-  { path: "/admin", marker: "Dashboard Admin" }
+  { path: "/admin", marker: "Dashboard Laporan" }
 ];
 const assetUrls = new Set();
 for (const page of pages) {
