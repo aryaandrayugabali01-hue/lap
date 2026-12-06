@@ -29,6 +29,77 @@ document.addEventListener("DOMContentLoaded",()=>{
   setRequired("blocked_chat_evidence",access==="blocked");
  }
  form.querySelectorAll('input[name="is_direct_victim"],input[name="account_access"]').forEach(el=>el.addEventListener("change",updateConditionalSections));
+
+ const wizardPanels=Array.from(form.querySelectorAll("[data-wizard-step]"));
+ const stepperButtons=Array.from(form.querySelectorAll("[data-wizard-target]"));
+ const stepCount=$("wizard-step-count"),stepTitle=$("wizard-step-title");
+ let currentStep=1,highestStepReached=1;
+ function setWizardStep(step,scroll=true){
+  const target=Math.max(1,Math.min(wizardPanels.length,Number(step)||1));
+  currentStep=target;
+  wizardPanels.forEach((panel,index)=>{
+   panel.hidden=index+1!==target;
+   panel.classList.toggle("is-active",index+1===target);
+  });
+  stepperButtons.forEach((button,index)=>{
+   const number=index+1;
+   button.disabled=number>highestStepReached;
+   button.classList.toggle("is-active",number===target);
+   button.classList.toggle("is-complete",number<target);
+   if(number===target)button.setAttribute("aria-current","step");
+   else button.removeAttribute("aria-current");
+  });
+  if(stepCount)stepCount.textContent="LANGKAH "+target+" DARI "+wizardPanels.length;
+  if(stepTitle)stepTitle.textContent=stepperButtons[target-1]?.querySelector(".step-name")?.textContent||"";
+  if(scroll){
+   const header=document.querySelector(".site-header");
+   const top=form.getBoundingClientRect().top+window.scrollY-(header?.offsetHeight||0)-10;
+   window.scrollTo({top:Math.max(0,top),behavior:"smooth"});
+  }
+ }
+ function validateWizardStep(step){
+  const panel=wizardPanels[step-1];
+  if(!panel)return false;
+  for(const control of panel.querySelectorAll("input,select,textarea")){
+   if(control.disabled)continue;
+   if(!control.checkValidity()){
+    control.reportValidity();
+    return false;
+   }
+  }
+  return true;
+ }
+ function validateAllWizardSteps(){
+  for(let step=1;step<=wizardPanels.length;step++){
+   const panel=wizardPanels[step-1];
+   for(const control of panel.querySelectorAll("input,select,textarea")){
+    if(control.disabled)continue;
+    if(!control.checkValidity()){
+     setWizardStep(step);
+     control.reportValidity();
+     return false;
+    }
+   }
+  }
+  return true;
+ }
+ form.querySelectorAll("[data-wizard-next]").forEach(button=>button.addEventListener("click",()=>{
+  message.replaceChildren();
+  updateConditionalSections();
+  if(!validateWizardStep(currentStep))return;
+  highestStepReached=Math.max(highestStepReached,Math.min(wizardPanels.length,currentStep+1));
+  setWizardStep(currentStep+1);
+ }));
+ form.querySelectorAll("[data-wizard-prev]").forEach(button=>button.addEventListener("click",()=>{
+  message.replaceChildren();
+  setWizardStep(currentStep-1);
+ }));
+ stepperButtons.forEach(button=>button.addEventListener("click",()=>{
+  const target=Number(button.dataset.wizardTarget);
+  if(target<=highestStepReached)setWizardStep(target);
+ }));
+ setWizardStep(1,false);
+
  function updateTotal(){
   let total=0;
   transactionList.querySelectorAll(".transaction-card").forEach(card=>{
@@ -133,7 +204,13 @@ document.addEventListener("DOMContentLoaded",()=>{
  async function submitReport(event){
   event.preventDefault();message.replaceChildren();
   updateConditionalSections();
-  if(!form.reportValidity())return;
+  if(currentStep<wizardPanels.length){
+   if(!validateWizardStep(currentStep))return;
+   highestStepReached=Math.max(highestStepReached,currentStep+1);
+   setWizardStep(currentStep+1);
+   return;
+  }
+  if(!validateAllWizardSteps())return;
   let attachments,details;
   try{
    details=payload();
