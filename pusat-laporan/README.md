@@ -69,7 +69,7 @@ Lampiran JPG, PNG, dan PDF saat ini disimpan sebagai BLOB di D1, termasuk dokume
 - Data teknis yang dicatat meliputi IP koneksi dari Cloudflare, waktu, perkiraan geolokasi jaringan, User-Agent, serta metadata browser/perangkat bila tersedia.
 - Lokasi IP adalah perkiraan jaringan, bukan alamat jalan/rumah. Model perangkat bergantung pada Client Hints/User-Agent.
 - Nomor tiket merupakan kunci akses ringkasan status dan harus dijaga pribadi.
-- Masa retensi operasional 24 bulan telah dipasang. Hak akses, salinan, koreksi, penghentian pemrosesan, penarikan persetujuan, dan penghapusan harus dapat diajukan melalui kanal resmi. Identitas hukum Pengendali Data Pribadi dan kanal kontak pengajuan hak tersebut belum diberikan oleh pengelola dan masih menjadi syarat sebelum penerimaan laporan publik. Rekaman persetujuan menyimpan versi kebijakan dan waktu persetujuan pada kolom `consent_version` dan `consent_at`.
+- Pengelola dan pihak yang bertindak sebagai Pengendali Data Pribadi ditampilkan sebagai `Pengelola IASC-J&T`. Bentuk badan hukum, alamat korespondensi, dan kanal kontak resmi untuk permintaan hak subjek data belum diberikan/publikasikan; kanal tersebut masih perlu ditetapkan oleh pengelola sebelum penerimaan laporan publik. Rekaman persetujuan menyimpan versi kebijakan dan waktu persetujuan pada kolom `consent_version` dan `consent_at`.
 - Verifikasi manusia Turnstile belum diaktifkan; pembatasan dasar per IP sudah tersedia.
 - Portal ini independen, bukan situs resmi OJK atau instansi pemerintah. Pengiriman laporan tidak otomatis membekukan rekening/transaksi atau menjamin pengembalian dana.
 
