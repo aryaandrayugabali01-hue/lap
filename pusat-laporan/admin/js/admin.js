@@ -66,10 +66,15 @@ document.addEventListener("DOMContentLoaded",()=>{
    section.append(cells);target.append(section);
   };
   const direct=data.is_direct_victim===true?"Ya":data.is_direct_victim===false?"Tidak":"-";
-  grid("Data terlapor & pihak terkait",[
+  const reportedParty=[
    ["Pelapor korban langsung",direct],["Nama korban",data.victim_name],["Hubungan dengan korban",data.victim_relationship],
    ["Nama platform / situs / aplikasi",data.platform_name],["Individu / admin / mentor",data.reported_person],
-   ["Link / URL / kontak terlapor",data.reported_links],["Tanggal & waktu kejadian pertama",data.incident_datetime]
+   ["Tanggal & waktu kejadian pertama",data.incident_datetime]
+  ];
+  if(data.reported_links)reportedParty.push(["Link / URL / kontak terlapor",data.reported_links]);
+  grid("Data pelapor & terlapor",reportedParty);
+  grid("Kronologi dan sumber dana",[
+   ["Sumber asal dana deposit / transfer",data.source_funds]
   ]);
   grid("Rekening / akun pengirim",[
    ["Nama bank / PJP pengirim",data.sender_bank],["Nomor rekening / akun / wallet pengirim",data.sender_account],
@@ -77,7 +82,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   ]);
   const transactions=Array.isArray(data.transactions)?data.transactions:[];
   const section=document.createElement("section");section.className="structured-subsection";
-  const heading=document.createElement("h4");heading.textContent="Daftar transaksi / deposit ("+transactions.length+")";section.append(heading);
+  const heading=document.createElement("h4");heading.textContent="Rincian transaksi / deposit ("+transactions.length+")";section.append(heading);
   if(transactions.length){
    const wrap=document.createElement("div");wrap.className="table-responsive";
    const table=document.createElement("table");table.className="table table-sm table-bordered align-middle admin-transactions-table";
@@ -92,9 +97,16 @@ document.addEventListener("DOMContentLoaded",()=>{
     tbody.append(tr);
    });
    table.append(tbody);wrap.append(table);section.append(wrap);
-  }else{const empty=document.createElement("p");empty.className="technical-note";empty.textContent="Tidak ada rincian transaksi.";section.append(empty);}
+  }else{
+   const empty=document.createElement("p");empty.className="technical-note";
+   empty.textContent="Pelapor menyampaikan total kerugian keseluruhan tanpa rincian transaksi satu per satu.";
+   section.append(empty);
+  }
+  const rupiah=new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0});
+  const mode=data.loss_mode==="total"?"Total kerugian keseluruhan":data.loss_mode==="itemized"?"Rincian setiap transaksi":transactions.length?"Rincian transaksi":"-";
+  const modeLine=document.createElement("p");modeLine.className="technical-note";modeLine.textContent="Metode pelaporan: "+mode;section.append(modeLine);
   const total=document.createElement("p");total.className="structured-total";
-  total.textContent="Total kerugian terhitung: "+new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(data.total_loss||0));
+  total.textContent="Total kerugian yang dilaporkan: "+rupiah.format(Number(data.total_loss||data.declared_total_loss||0));
   section.append(total);target.append(section);
   grid("Status dan bukti akses akun",[
    ["Status akses akun",data.account_access==="accessible"?"Masih bisa diakses":data.account_access==="blocked"?"Sudah diblokir atau tidak bisa diakses":data.account_access],
@@ -151,7 +163,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(!(r.attachments||[]).length)grid.innerHTML='<div class="admin-empty">Tidak ada gambar lampiran.</div>';
   const attachmentLabels={
    reporter_identity:"Identitas pelapor",victim_identity:"Identitas korban / dokumen pendukung",
-   source_information:"Sumber informasi",transaction_proof:"Bukti transaksi",
+   source_information:"Bukti awal mengenal platform",transaction_history_evidence:"Bukti riwayat transaksi / mutasi / transfer",transaction_proof:"Bukti transaksi (format lama)",
    accessible_account_proof:"Bukti akun masih dapat diakses",blocked_chat_proof:"Bukti chat pemblokiran"
   };
   for(const attachment of (r.attachments||[])){
