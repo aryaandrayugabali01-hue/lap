@@ -19,9 +19,10 @@ const LOGIN_COOLDOWN_MS = 15 * 60 * 1000;
 const REPORT_MAX_ATTEMPTS = 5;
 const REPORT_WINDOW_MS = 15 * 60 * 1000;
 const REPORT_COOLDOWN_MS = 15 * 60 * 1000;
+const REPORT_RETENTION_DAYS = 730;
 const ADMIN_SESSION_SECONDS = 8 * 60 * 60;
 const ADMIN_COOKIE = "__Host-pl_admin_session";
-const ASSET_VERSION = "69adeae8e05ed60dc1041290a7e5e87d4949c31e";
+const ASSET_VERSION = "a85c0a88e32756f1c60dd352359072b239eeeaf4";
 const ASSET_CDN_BASE = "https://cdn.jsdelivr.net/gh/aryaandrayugabali01-hue/lap@"+ASSET_VERSION+"/pusat-laporan";
 
 const SECURITY_HEADERS = {
@@ -135,6 +136,35 @@ async function registerReportSubmission(db, ipHash) {
     "RETURNING attempt_count, blocked_until";
   const row = await db.prepare(sql).bind(ipHash, nowIso, windowSeconds, windowSeconds, windowSeconds, REPORT_MAX_ATTEMPTS, blockedUntil).first();
   return row?.blocked_until || null;
+}
+async function runRetentionCleanup(db, now = new Date()) {
+  const cutoff = new Date(now.getTime() - REPORT_RETENTION_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const result = await db.prepare(`
+    DELETE FROM reports
+    WHERE retention_hold = 0
+      AND status IN ('Selesai', 'Ditolak')
+      AND EXISTS (
+        SELECT 1
+        FROM report_status_history h
+        WHERE h.report_id = reports.id
+          AND h.status = reports.status
+          AND h.created_at <= ?
+          AND NOT EXISTS (
+            SELECT 1
+            FROM report_status_history newer
+            WHERE newer.report_id = h.report_id
+              AND newer.created_at > h.created_at
+          )
+      )
+  `).bind(cutoff).run();
+  const staleBefore = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
+  await Promise.all([
+    db.prepare("DELETE FROM report_submission_attempts WHERE window_started_at<?").bind(staleBefore).run(),
+    db.prepare("DELETE FROM admin_login_attempts WHERE window_started_at<? AND (blocked_until IS NULL OR blocked_until<=?)").bind(staleBefore, now.toISOString()).run()
+  ]);
+  const deletedReports = Number(result?.meta?.changes || 0);
+  console.log("IASC-J&T retention cleanup", { deletedReports });
+  return deletedReports;
 }
 function readCookie(request, name) {
   const cookieHeader = request.headers.get("Cookie") || "";
@@ -662,12 +692,19 @@ async function handleApi(request, env, url) {
       let body;
       try { body = await request.json(); } catch { return error("Data perubahan tidak valid."); }
       if (!body || typeof body !== "object" || Array.isArray(body)) return error("Data perubahan tidak valid.");
-      const current = await db.prepare("SELECT id,status FROM reports WHERE id=?").bind(id).first();
+      const current = await db.prepare("SELECT id,status,retention_hold FROM reports WHERE id=?").bind(id).first();
       if (!current) return error("Laporan tidak ditemukan.", 404);
       const nextStatus = clean(body.status, 40);
       const response = clean(body.response, 5000);
+      const hasRetentionHold = Object.prototype.hasOwnProperty.call(body, "retention_hold");
+      let retentionHold = null;
+      if (hasRetentionHold) {
+        if (body.retention_hold === true || body.retention_hold === 1) retentionHold = 1;
+        else if (body.retention_hold === false || body.retention_hold === 0) retentionHold = 0;
+        else return error("Pilihan penahanan masa retensi tidak valid.");
+      }
       if (nextStatus && !ALLOWED_STATUSES.includes(nextStatus)) return error("Pilihan status tidak valid.");
-      if (!nextStatus && !response) return error("Isi perubahan status atau tanggapan.");
+      if (!nextStatus && !response && retentionHold === null) return error("Isi perubahan status, tanggapan, atau pengaturan retensi.");
       const now = new Date().toISOString();
       const statements = [];
       if (nextStatus && nextStatus !== current.status) {
@@ -681,14 +718,22 @@ async function handleApi(request, env, url) {
         statements.push(db.prepare("INSERT INTO report_responses (id,report_id,message,actor,created_at) VALUES (?,?,?,?,?)")
           .bind(crypto.randomUUID(),id,response,"admin",now));
       }
+      if (retentionHold !== null && retentionHold !== Number(current.retention_hold || 0)) {
+        statements.push(db.prepare("UPDATE reports SET retention_hold=?,updated_at=? WHERE id=?").bind(retentionHold,now,id));
+      }
       await db.batch(statements);
-      return json({ ok: true, status: nextStatus || current.status, updated_at: now });
+      return json({ ok: true, status: nextStatus || current.status, retention_hold: retentionHold === null ? Number(current.retention_hold || 0) : retentionHold, updated_at: now });
     }
   }
   return error("Endpoint tidak ditemukan.", 404);
 }
 
 export default {
+  async scheduled(controller, env, ctx) {
+    if (!env.DB) throw new Error("Database binding DB is missing for scheduled cleanup.");
+    const scheduledAt = controller?.scheduledTime ? new Date(controller.scheduledTime) : new Date();
+    await runRetentionCleanup(env.DB, scheduledAt);
+  },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/")) {
