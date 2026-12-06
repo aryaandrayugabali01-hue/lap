@@ -103,6 +103,10 @@ document.addEventListener("DOMContentLoaded",()=>{
    if(control.disabled)continue;
    if(!control.checkValidity()){control.reportValidity();return false;}
   }
+  if(step===2&&selectedRadio("loss_mode")==="itemized"&&!transactionList.querySelector(".transaction-card")){
+   showMessage("Tambahkan minimal satu transaksi sebelum melanjutkan.","warning");
+   return false;
+  }
   return true;
  }
  function validateAllWizardSteps(){
