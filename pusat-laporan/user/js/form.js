@@ -4,6 +4,15 @@ document.addEventListener("DOMContentLoaded",()=>{
  if(!form)return;
  const $=id=>document.getElementById(id);
  const transactionList=$("transaction-list"),submit=$("submit-report"),message=$("form-message"),success=$("ticket-success");
+ const phoneInput=$("phone");
+ function syncPhoneValidity(){
+  if(!phoneInput)return;
+  const value=phoneInput.value.trim();
+  const digits=value.replace(/\\D/g,"").length;
+  phoneInput.setCustomValidity(value&&(digits<7||digits>20)?"Nomor WhatsApp harus memuat 7 sampai 20 digit.":"");
+ }
+ phoneInput?.addEventListener("input",syncPhoneValidity);
+ syncPhoneValidity();
  const MAX_TRANSACTIONS=10,MAX_FILES=20,MAX_FILE_SIZE=1000000,MAX_TOTAL_SIZE=10000000;
  const money=new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0});
  let transactionSequence=0,previewUrls=[];
