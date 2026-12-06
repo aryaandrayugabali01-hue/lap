@@ -108,7 +108,9 @@ test("status publik hanya mengambil ringkasan dan tidak mengirim data sensitif",
   assert.match(statusJs, /data\.responses/);
 });
 
-test("endpoint admin membutuhkan sesi dan mutasi memeriksa origin", () => {
+test("pengiriman publik, login admin, dan mutasi admin memeriksa origin", () => {
+  const reportPost = worker.slice(worker.indexOf('path === "/api/reports"'));
+  assert.match(reportPost, /if \(!isSameOriginRequest\(request, url\)\) return error\("Asal permintaan tidak sah\.", 403\)/);
   assert.match(worker, /async function isAdmin\(request, db\)/);
   assert.match(worker, /HttpOnly; Secure; SameSite=Strict/);
   assert.match(worker, /if \(method !== "GET" && !isSameOriginRequest\(request, url\)\)/);
