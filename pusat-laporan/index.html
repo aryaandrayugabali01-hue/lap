@@ -166,8 +166,10 @@
             <p>Permintaan aplikasi dan penyimpanan laporan berjalan pada Cloudflare Workers dan Cloudflare D1. Isi formulir dikirim ke Worker dan disimpan pada basis data D1. Untuk menampilkan halaman, Worker mengambil file antarmuka seperti CSS, JavaScript, font, dan gambar dari rilis repositori melalui CDN jsDelivr. Pengambilan aset tersebut terpisah dari pengiriman isi formulir; alur aplikasi tidak meneruskan isi laporan ke CDN aset.</p>
             <p>Dokumen identitas, bukti transaksi, dan lampiran laporan disimpan sebagai file pada basis data D1 bersama metadata jenis dokumen. Lampiran dan rincian tambahan laporan hanya disediakan melalui endpoint administrator yang memerlukan sesi admin yang sah; halaman cek tiket publik tidak menampilkan data tersebut.</p>
 
-            <h3>9. Masa Simpan dan Permintaan Penghapusan</h3>
-            <p>Pengelola belum menetapkan masa simpan data laporan dan prosedur resmi untuk permintaan akses, koreksi, atau penghapusan data. Ketentuan tersebut akan dipublikasikan setelah kebijakan retensi dan kanal permintaan ditetapkan. Pelapor sebaiknya menyampaikan hanya data yang relevan dan tidak menyertakan rahasia autentikasi atau data yang tidak diperlukan.</p>
+            <h3>9. Masa Simpan dan Penghapusan</h3>
+            <p>Data laporan dan lampiran disimpan selama proses penanganan. Setelah status laporan ditetapkan sebagai Selesai atau Ditolak, data pada sistem aktif dijadwalkan untuk dihapus secara otomatis setelah 24 bulan. Jika laporan dibuka kembali, masa retensi dihitung ulang dari penetapan status akhir berikutnya.</p>
+            <p>Penghapusan otomatis dapat ditangguhkan secara terbatas apabila laporan masih berkaitan dengan sengketa, pemeriksaan, atau kewajiban hukum. Penahanan tersebut harus dicatat oleh administrator. Masa 24 bulan merupakan kebijakan retensi operasional pengelola, bukan jangka waktu yang ditetapkan secara khusus oleh UU PDP.</p>
+            <p>Subjek data memiliki hak untuk meminta informasi, akses atau salinan, koreksi, penghentian pemrosesan, penarikan persetujuan, dan penghapusan sesuai ketentuan peraturan perundang-undangan. Identitas hukum pihak yang bertindak sebagai Pengendali Data Pribadi serta kanal kontak resmi untuk permintaan hak tersebut masih harus dipublikasikan oleh pengelola sebelum portal dibuka untuk penerimaan laporan publik.</p>
           </div>
         </div>
       </div>
