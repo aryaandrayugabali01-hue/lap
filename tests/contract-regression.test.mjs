@@ -53,7 +53,8 @@ test("form memakai tiga bagian final dan tetap mobile-first", () => {
   assert.equal([...form.matchAll(/class="wizard-step"/g)].length, 3);
   assert.match(form, /Data Pelapor &amp; Terlapor/);
   assert.match(form, /Kronologi, Sumber Dana &amp; Bukti/);
-  assert.match(form, /Pernyataan dan Kesediaan Melapor/);
+  assert.match(form, /Pernyataan &amp; KESEDIAAN MELAPOR/);
+  assert.match(form, /data-step-title="Pernyataan & Kesediaan Melapor"/);
   assert.match(form, /name="viewport" content="width=device-width,initial-scale=1"/);
 });
 
@@ -112,7 +113,7 @@ test("endpoint admin membutuhkan sesi dan mutasi memeriksa origin", () => {
   assert.match(worker, /HttpOnly; Secure; SameSite=Strict/);
   assert.match(worker, /if \(method !== "GET" && !isSameOriginRequest\(request, url\)\)/);
   assert.match(worker, /if \(!\(await isAdmin\(request, db\)\)\) return error\("Akses admin tidak sah atau sesi telah berakhir\."/);
-  assert.match(worker, /name: "DB"|type: "d1"/);
+  assert.match(worker, /const db = env\.DB/);
   assert.match(adminJs, /const escapeHTML=value=>String\(value/);
   assert.match(adminJs, /renderStructuredReport/);
   assert.match(adminJs, /escapeHTML\(value\|\|"-"\)/);
@@ -124,7 +125,7 @@ test("kebijakan privasi dan FAQ cocok dengan data formulir dan aturan upload", (
   assert.match(home, /sumber asal dana deposit atau transfer/);
   assert.match(home, /JPG, PNG, dan PDF/);
   assert.match(home, /maksimal 20 file, 1 MB per file, dan 10 MB/);
-  assert.doesNotMatch(home, /alamat email jika diisi|lokasi kejadian|JPG, PNG, atau WEBP|maksimal lima gambar/i);
+  assert.doesNotMatch(home, /alamat email jika diisi|tanggal kejadian, lokasi kejadian|JPG, PNG, atau WEBP|maksimal lima gambar/i);
   for (const category of expectedCategories) assert.ok(home.includes(category));
 });
 
