@@ -22,7 +22,7 @@ const REPORT_COOLDOWN_MS = 15 * 60 * 1000;
 const REPORT_RETENTION_DAYS = 730;
 const ADMIN_SESSION_SECONDS = 8 * 60 * 60;
 const ADMIN_COOKIE = "__Host-pl_admin_session";
-const ASSET_VERSION = "d7431b6a7cd3c922f55c84cbd0552fc03cf765e6";
+const ASSET_VERSION = "06494d81bb8330e7a5aab29bda73d05f8515d5a8";
 const ASSET_CDN_BASE = "https://cdn.jsdelivr.net/gh/aryaandrayugabali01-hue/lap@"+ASSET_VERSION+"/pusat-laporan";
 
 const SECURITY_HEADERS = {
@@ -806,6 +806,7 @@ export default {
     headers.set("X-Frame-Options", "DENY");
     headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) headers.set(name, value);
+    if (isAdminAsset) headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
     headers.set("Cache-Control", isAdminAsset ? "private, no-store" : isHtmlAsset ? "no-cache, must-revalidate" : "public, max-age=31536000, immutable");
     const response = new Response(upstream.body, { status: 200, headers });
     if (shouldCache) {
