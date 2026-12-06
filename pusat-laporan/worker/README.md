@@ -13,7 +13,7 @@ Cloudflare Worker untuk portal Pusat Laporan. Implementasi backend hanya memilik
 
 Login menerima satu field ID (`{ "id": "..." }`) tanpa password. Cloudflare Worker Secret `ADMIN_ACCESS_ID_HASH` harus berisi SHA-256 hex 64 karakter dari ID yang disepakati. Jangan menyimpan ID asli atau hash di Git.
 
-Sesi dibuat acak 256-bit, hanya hash token disimpan di D1 `admin_sessions`, berlaku 8 jam, dan dikirim melalui cookie `__Host-pl_admin_session` dengan `HttpOnly; Secure; SameSite=Strict; Path=/`. API admin mutatif memvalidasi Origin dan Fetch Metadata. Login dibatasi 5 kegagalan per IP dalam 15 menit; setelah itu IP tersebut dijeda 15 menit.
+Sesi dibuat acak 256-bit, hanya hash token disimpan di D1 `admin_sessions`, berlaku 8 jam, dan dikirim melalui cookie `__Host-pl_admin_session` dengan `HttpOnly; Secure; SameSite=Strict; Path=/`. Endpoint `POST /api/reports`, login admin, dan API admin mutatif memvalidasi Origin dan Fetch Metadata. Login dibatasi 5 kegagalan per IP dalam 15 menit; setelah itu IP tersebut dijeda 15 menit.
 
 ## Routes API
 
