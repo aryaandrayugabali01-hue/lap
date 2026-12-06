@@ -37,6 +37,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   });
   $("total-loss").textContent=money.format(total);
   $("total-loss").dataset.amount=String(total);
+  if($("reflection-total-inline"))$("reflection-total-inline").textContent=money.format(total);
   return total;
  }
  function renumberTransactions(){
