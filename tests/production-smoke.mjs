@@ -83,6 +83,8 @@ console.log(JSON.stringify({
   apiHealth: health,
   pages: pages.map((page) => page.path),
   staticAssetsChecked: assetUrls.size,
+  liveUploadLimits: "1000000 bytes/file; 10000000 bytes total",
+  liveWhatsAppDigits: "7-20",
   invalidTicket: ticketResponse.status,
   anonymousAdmin: adminResponse.status,
   crossOriginSubmission: crossSiteResponse.status,
