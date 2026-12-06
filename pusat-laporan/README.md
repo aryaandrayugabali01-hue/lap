@@ -16,7 +16,7 @@ Alamat lama `/user`, `/user/`, dan `/user/index.html` diarahkan ke beranda utama
 
 ## Portal pengguna
 
-- Formulir mengumpulkan identitas pelapor, nomor WhatsApp, kategori, judul, tanggal/lokasi, kronologi, persetujuan pemrosesan, dan hingga 5 gambar.
+- Formulir mewajibkan nama lengkap, nomor WhatsApp, email, kategori yang tersedia, nama platform, tanggal/waktu kejadian, kronologi, sumber asal dana, data rekening pengirim, pilihan total kerugian atau rincian transaksi, status akses akun, dan dua jawaban refleksi wajib.
 - Nomor WhatsApp menerima angka dan pemisah umum; server memeriksa minimal 7 dan maksimal 20 digit.
 - Tanggal kejadian diperiksa sebagai tanggal kalender ISO yang valid.
 - Formulir Judi & Trading menggunakan kategori terstruktur, identitas pelapor/korban, rekening pengirim, 1–10 transaksi, kalkulasi total otomatis, status akses akun, serta dua jawaban refleksi. Satu laporan difokuskan pada satu platform atau kelompok rekening penampung dari sumber yang sama.
@@ -58,7 +58,7 @@ Saat admin mengubah status sekaligus menulis tanggapan, riwayat status mencatat 
 
 ## Database
 
-Jalankan `worker/schema.sql` pada database baru. Untuk instalasi lama, jalankan migrasi secara berurutan: `migrations/0002_report_submission_attempts.sql`, lalu `migrations/0003_remove_legacy_admin_settings.sql`. Migrasi 0003 menghapus tabel pengaturan password lama yang sudah tidak digunakan; pada database produksi tabel tersebut telah dipastikan kosong sebelum migrasi.
+Jalankan `worker/schema.sql` pada database baru. Untuk instalasi lama, jalankan migrasi secara berurutan: `migrations/0002_report_submission_attempts.sql`, `migrations/0003_remove_legacy_admin_settings.sql`, lalu `migrations/0004_expanded_judi_trading_report.sql` jika kolom laporan terstruktur belum tersedia. Migrasi 0003 menghapus tabel pengaturan password lama yang sudah tidak digunakan; pada database produksi tabel tersebut telah dipastikan kosong sebelum migrasi. Migrasi 0004 menambahkan `reports.report_details_json` serta metadata `document_type` dan `transaction_index` pada lampiran. Database produksi saat ini sudah memiliki kolom-kolom tersebut; jangan menjalankan ulang migrasi ALTER TABLE pada database yang sudah memilikinya.
 
 Lampiran JPG, PNG, dan PDF saat ini disimpan sebagai BLOB di D1, termasuk dokumen identitas dan bukti transaksi. Metadata jenis dokumen serta indeks transaksi dicatat agar bukti dapat ditautkan ke bagian laporan yang tepat. R2 belum dikonfigurasi pada infrastruktur yang tersedia; pantau kapasitas database sebelum volume lampiran meningkat. Masa retensi dokumen identitas dan lampiran masih belum ditetapkan oleh pengelola.
 
