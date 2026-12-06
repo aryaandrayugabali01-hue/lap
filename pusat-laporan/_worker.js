@@ -20,7 +20,7 @@ const REPORT_WINDOW_MS = 15 * 60 * 1000;
 const REPORT_COOLDOWN_MS = 15 * 60 * 1000;
 const ADMIN_SESSION_SECONDS = 8 * 60 * 60;
 const ADMIN_COOKIE = "__Host-pl_admin_session";
-const ASSET_VERSION = "d62ed7bc0952efab04461ba1b5c385cddb86953e";
+const ASSET_VERSION = "1ad91f05f9fcd5b932fdb3f39ef65ad54c9bc8eb";
 const ASSET_CDN_BASE = "https://cdn.jsdelivr.net/gh/aryaandrayugabali01-hue/lap@"+ASSET_VERSION+"/pusat-laporan";
 
 const SECURITY_HEADERS = {
@@ -321,31 +321,43 @@ async function handleApi(request, env, url) {
       details = JSON.parse(clean(form.get("report_payload"), 50000));
       manifest = JSON.parse(clean(form.get("attachment_manifest"), 10000));
     } catch {
-      return error("Rincian transaksi atau daftar dokumen tidak valid.");
+      return error("Rincian laporan atau daftar dokumen tidak valid.");
     }
     if (!details || typeof details !== "object" || Array.isArray(details) || !Array.isArray(details.transactions) ||
-        !Array.isArray(manifest)) return error("Rincian transaksi atau daftar dokumen tidak valid.");
+        !Array.isArray(manifest)) return error("Rincian laporan atau daftar dokumen tidak valid.");
     if (typeof details.is_direct_victim !== "boolean") return error("Pilih apakah pelapor merupakan korban langsung.");
     if (!details.is_direct_victim) {
       if (!clean(details.victim_name, 120) || !["Keluarga","Kuasa/Perwakilan","Rekan","Lainnya"].includes(clean(details.victim_relationship, 40))) {
         return error("Nama korban dan hubungan dengan korban wajib diisi untuk laporan perwakilan.");
       }
     }
-    if (details.transactions.length < 1 || details.transactions.length > 10) return error("Satu laporan harus memiliki 1 sampai 10 transaksi.");
-    const reportedLinks = clean(details.reported_links, 4000);
+
+    const lossModeProvided = details.loss_mode === "total" || details.loss_mode === "itemized";
+    const lossMode = lossModeProvided ? details.loss_mode : "itemized";
     const platformName = clean(details.platform_name, 180);
     const reportedPerson = clean(details.reported_person, 180);
+    const reportedLinks = clean(details.reported_links, 4000);
     const incidentDateTime = clean(details.incident_datetime, 40);
-    if (!platformName || platformName !== title || !reportedLinks || !Number.isFinite(Date.parse(incidentDateTime))) {
-      return error("Nama platform, link/kontak terlapor, dan tanggal/waktu kejadian wajib diisi.");
+    const sourceFunds = clean(details.source_funds, 5000);
+    if (!platformName || platformName !== title || !Number.isFinite(Date.parse(incidentDateTime))) {
+      return error("Nama platform dan tanggal/waktu kejadian wajib diisi.");
     }
+    if (lossModeProvided && sourceFunds.length < 5) return error("Sumber asal dana wajib dijelaskan dengan lengkap.");
+
     const senderBank = clean(details.sender_bank, 120);
     const senderAccount = clean(details.sender_account, 180);
     const senderAccountName = clean(details.sender_account_name, 180);
     if (!senderBank || !senderAccount || !senderAccountName) return error("Data bank/PJP dan akun pengirim dana wajib lengkap.");
 
+    if (lossMode === "total" && details.transactions.length !== 0) {
+      return error("Mode total kerugian tidak boleh berisi rincian transaksi satu per satu.");
+    }
+    if (lossMode === "itemized" && (details.transactions.length < 1 || details.transactions.length > 10)) {
+      return error("Mode rincian transaksi harus memuat 1 sampai 10 transaksi.");
+    }
+
     const normalizedTransactions = [];
-    let totalLoss = 0;
+    let itemizedTotal = 0;
     for (const tx of details.transactions) {
       if (!tx || typeof tx !== "object") return error("Salah satu rincian transaksi tidak valid.");
       const dateTime = clean(tx.date_time, 40);
@@ -356,11 +368,11 @@ async function handleApi(request, env, url) {
       const owner = clean(tx.destination_owner, 180);
       const reference = clean(tx.reference, 180);
       if (!Number.isFinite(Date.parse(dateTime)) || !Number.isSafeInteger(amount) || amount <= 0 ||
-          !ALLOWED_PAYMENT_METHODS.includes(methodName) || !provider || !destination || !owner) {
-        return error("Lengkapi tanggal/waktu, nominal, metode, dan seluruh data rekening tujuan pada setiap transaksi.");
+          !ALLOWED_PAYMENT_METHODS.includes(methodName)) {
+        return error("Setiap transaksi wajib memiliki tanggal/waktu, nominal positif, dan metode pembayaran yang valid.");
       }
-      totalLoss += amount;
-      if (!Number.isSafeInteger(totalLoss)) return error("Akumulasi nominal transaksi melebihi batas angka yang didukung.");
+      itemizedTotal += amount;
+      if (!Number.isSafeInteger(itemizedTotal)) return error("Akumulasi nominal transaksi melebihi batas angka yang didukung.");
       normalizedTransactions.push({
         date_time: dateTime,
         amount,
@@ -370,6 +382,16 @@ async function handleApi(request, env, url) {
         destination_owner: owner,
         reference
       });
+    }
+
+    let totalLoss = itemizedTotal;
+    let declaredTotalLoss = null;
+    if (lossMode === "total") {
+      declaredTotalLoss = Number(details.declared_total_loss);
+      if (!Number.isSafeInteger(declaredTotalLoss) || declaredTotalLoss <= 0) {
+        return error("Jumlah total kerugian harus berupa angka positif yang valid.");
+      }
+      totalLoss = declaredTotalLoss;
     }
 
     const accessStatus = clean(details.account_access, 30);
@@ -390,9 +412,12 @@ async function handleApi(request, env, url) {
       reported_person: reportedPerson,
       reported_links: reportedLinks,
       incident_datetime: incidentDateTime,
+      source_funds: sourceFunds,
       sender_bank: senderBank,
       sender_account: senderAccount,
       sender_account_name: senderAccountName,
+      loss_mode: lossMode,
+      declared_total_loss: declaredTotalLoss,
       transactions: normalizedTransactions,
       total_loss: totalLoss,
       account_access: accessStatus,
@@ -410,6 +435,7 @@ async function handleApi(request, env, url) {
       "reporter_identity",
       "victim_identity",
       "source_information",
+      "transaction_history_evidence",
       "transaction_proof",
       "accessible_account_proof",
       "blocked_chat_proof"
@@ -432,15 +458,20 @@ async function handleApi(request, env, url) {
     const countCategory = categoryName => normalizedManifest.filter(item => item.category === categoryName).length;
     if (details.is_direct_victim && countCategory("reporter_identity") !== 1) return error("Kartu identitas pelapor wajib dilampirkan untuk korban langsung.");
     if (countCategory("reporter_identity") > 1 || countCategory("victim_identity") > 1 || countCategory("source_information") > 1) {
-      return error("Lampiran identitas dan sumber informasi masing-masing hanya menerima satu file.");
+      return error("Lampiran identitas dan bukti awal masing-masing hanya menerima satu file.");
     }
-    for (let index = 0; index < normalizedTransactions.length; index++) {
-      if (normalizedManifest.filter(item => item.category === "transaction_proof" && item.transaction_index === index).length !== 1) {
-        return error("Setiap transaksi wajib memiliki tepat satu bukti transaksi.");
+    if (lossModeProvided) {
+      if (countCategory("transaction_history_evidence") < 1) return error("Bukti riwayat transaksi, mutasi, atau transfer wajib diunggah.");
+      if (countCategory("transaction_proof") > 0) return error("Gunakan bukti riwayat transaksi untuk seluruh transaksi, bukan bukti wajib per baris.");
+    } else {
+      for (let index = 0; index < normalizedTransactions.length; index++) {
+        if (normalizedManifest.filter(item => item.category === "transaction_proof" && item.transaction_index === index).length !== 1) {
+          return error("Bukti transaksi lama tidak terhubung dengan setiap baris transaksi.");
+        }
       }
     }
     if (accessStatus === "accessible" && countCategory("accessible_account_proof") < 1) return error("Bukti akun yang masih dapat diakses wajib diunggah.");
-    if (accessStatus === "blocked" && countCategory("blocked_chat_proof") < 1) return error("Screenshot chat pelaku/CS/mentor wajib diunggah.");
+    if (accessStatus === "blocked" && countCategory("blocked_chat_proof") < 1) return error("Screenshot bukti pemblokiran atau percakapan wajib diunggah.");
     if (countCategory("accessible_account_proof") && accessStatus !== "accessible") return error("Jenis lampiran tidak sesuai status akses akun.");
     if (countCategory("blocked_chat_proof") && accessStatus !== "blocked") return error("Jenis lampiran tidak sesuai status akses akun.");
 
@@ -487,11 +518,7 @@ async function handleApi(request, env, url) {
 
     try {
       const statements = [
-        db.prepare(`INSERT INTO reports
-          (id,ticket,full_name,phone,email,category,title,incident_date,incident_location,description,status,
-           ip_address,country,region,city,postal_code,as_organization,asn,timezone,user_agent,device_type,device_brand,device_model,
-           os_name,browser_name,device_platform,device_platform_version,device_source,created_at,updated_at)
-          VALUES (?,?,?,?,?,?,?,?,?,?,'Baru',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+        db.prepare("INSERT INTO reports (id,ticket,full_name,phone,email,category,title,incident_date,incident_location,description,status,ip_address,country,region,city,postal_code,as_organization,asn,timezone,user_agent,device_type,device_brand,device_model,os_name,browser_name,device_platform,device_platform_version,device_source,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,'Baru',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
           .bind(id,ticket,fullName,phone,email,category,title,incidentDate,null,description,
             ip,geo.country || null,geo.region || null,geo.city || null,geo.postalCode || null,geo.asOrganization || null,geo.asn,geo.timezone || null,
             userAgent || null,device.type,device.brand || null,device.model || null,device.osName,device.browser,device.platform || null,
@@ -505,7 +532,7 @@ async function handleApi(request, env, url) {
           .bind(file.id,id,file.name,file.type,file.size,file.bytes,file.category,file.transactionIndex,now));
       }
       await db.batch(statements);
-      return json({ ok: true, ticket, created_at: now, transaction_count: normalizedTransactions.length, total_loss: totalLoss }, 201);
+      return json({ ok: true, ticket, created_at: now, transaction_count: normalizedTransactions.length, loss_mode: lossMode, total_loss: totalLoss }, 201);
     } catch (err) {
       console.error("report create failed", err);
       return error("Laporan gagal disimpan. Silakan coba kembali.", 500);
