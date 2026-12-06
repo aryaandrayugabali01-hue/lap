@@ -7,7 +7,7 @@ body{font-family:"Poppins",system-ui,-apple-system,sans-serif;color:var(--ink);b
 .app-navbar .nav-link{color:rgba(255,255,255,.78);font-size:.92rem}
 .app-navbar .nav-link:hover,.app-navbar .nav-link.active{color:#fff}
 .app-navbar .btn-light{border-radius:10px;padding:.55rem 1rem}
-.hero-section{background:radial-gradient(circle at 88% 10%,rgba(185,236,216,.16),transparent 28%),linear-gradient(125deg,#4b0710,#174d42);color:#fff;overflow:hidden}
+.hero-section{background:radial-gradient(circle at 88% 10%,rgba(162,13,26,.16),transparent 28%),linear-gradient(125deg,#4b0710,#8b111e);color:#fff;overflow:hidden}
 .hero-section .container{z-index:1}
 .py-lg-6{padding-top:5.5rem!important;padding-bottom:5.5rem!important}
 .eyebrow{display:inline-flex;align-items:center;letter-spacing:1.3px;font-size:.72rem;font-weight:700;color:#ffdce0}
@@ -15,7 +15,7 @@ body{font-family:"Poppins",system-ui,-apple-system,sans-serif;color:var(--ink);b
 .hero-section h1{line-height:1.15;letter-spacing:-1.5px}
 .text-accent{color:#ffd1d8}
 .hero-copy{color:rgba(255,255,255,.76);max-width:690px;font-size:1.07rem;line-height:1.8}
-.btn-accent{background:#a20d1a;border:1px solid #a20d1a;color:#fff;border-radius:11px;font-weight:600;padding:.8rem 1.25rem;box-shadow:0 8px 20px rgba(14,91,65,.12)}
+.btn-accent{background:#a20d1a;border:1px solid #a20d1a;color:#fff;border-radius:11px;font-weight:600;padding:.8rem 1.25rem;box-shadow:0 8px 20px rgba(70,5,15,.12)}
 .btn-accent:hover,.btn-accent:focus{background:#7a0711;border-color:#7a0711;color:#fff}
 .hero-note{font-size:.82rem;color:rgba(255,255,255,.7)}
 .hero-panel{background:#fff;color:var(--ink);border:1px solid rgba(255,255,255,.25);border-radius:22px;padding:1.6rem;box-shadow:0 25px 70px rgba(0,0,0,.2)}
@@ -37,7 +37,7 @@ body{font-family:"Poppins",system-ui,-apple-system,sans-serif;color:var(--ink);b
 .notice-card{display:flex;gap:15px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.25rem}
 .notice-card>i{font-size:1.3rem;color:var(--green);padding-top:2px}
 .notice-card strong{font-size:.9rem}.notice-card p{font-size:.79rem;color:var(--muted);line-height:1.7;margin-top:4px}
-.app-footer{background:#0b2824;color:rgba(255,255,255,.65);padding:1.2rem 0;font-size:.77rem}
+.app-footer{background:#4b0710;color:rgba(255,255,255,.65);padding:1.2rem 0;font-size:.77rem}
 .page-shell{background:var(--paper);min-height:calc(100vh - 138px)}
 .form-container{max-width:900px}.status-container{max-width:760px}
 .page-heading .back-link{color:var(--green);font-size:.82rem;text-decoration:none;font-weight:600}
