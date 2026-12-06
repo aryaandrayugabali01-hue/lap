@@ -7,6 +7,8 @@ const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 const [
   home,
   form,
+  statusPage,
+  adminPage,
   formJs,
   statusJs,
   adminJs,
@@ -17,6 +19,8 @@ const [
 ] = await Promise.all([
   read("../pusat-laporan/index.html"),
   read("../pusat-laporan/user/form.html"),
+  read("../pusat-laporan/user/status.html"),
+  read("../pusat-laporan/admin/index.html"),
   read("../pusat-laporan/user/js/form.js"),
   read("../pusat-laporan/user/js/status.js"),
   read("../pusat-laporan/admin/js/admin.js"),
@@ -129,6 +133,15 @@ test("kebijakan privasi dan FAQ cocok dengan data formulir dan aturan upload", (
   assert.match(home, /maksimal 20 file, 1 MB per file, dan 10 MB/);
   assert.doesNotMatch(home, /alamat email jika diisi|tanggal kejadian, lokasi kejadian|JPG, PNG, atau WEBP|maksimal lima gambar/i);
   for (const category of expectedCategories) assert.ok(home.includes(category));
+});
+
+test("semua halaman memakai satu versi cache aset dan Worker pin yang benar", () => {
+  for (const [name, page] of [["beranda", home], ["form", form], ["status", statusPage], ["admin", adminPage]]) {
+    const assets = [...page.matchAll(/(?:href|src)="(\\/[^"]+\\.(?:css|js)(?:\\?v=[^"]*)?)"/g)].map((match) => match[1]);
+    assert.ok(assets.length > 0, name + ": tidak ada aset lokal");
+    assert.ok(assets.every((asset) => asset.endsWith("?v=20261206-09")), name + ": versi cache aset tidak seragam");
+  }
+  assert.match(worker, /ASSET_VERSION = "a759fdd2a6cc2eca7d7782927abf0d6c38dd189d"/);
 });
 
 test("instruksi migrasi dan skema mencakup perubahan 0004", () => {
