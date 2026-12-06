@@ -55,6 +55,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   setPanelEnabled("representative-fields",direct==="no");
   setRequired("victim_name",direct==="no");
   setRequired("victim_relationship",direct==="no");
+  setRequired("victim_identity",direct==="no");
+  setRequired("authorization_letter",direct==="no");
   $("reporter_identity").required=direct==="yes";
   $("reporter-id-required").hidden=direct!=="yes";
 
@@ -70,6 +72,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   setPanelEnabled("total-loss-fields",lossMode==="total");
   setPanelEnabled("itemized-loss-fields",lossMode==="itemized");
   setRequired("declared_total_loss",lossMode==="total");
+  setRequired("reported_account_provider",lossMode==="total");
+  setRequired("reported_account_identifier",lossMode==="total");
   if(transactionList){
    transactionList.querySelectorAll(".tx-datetime,.tx-amount,.tx-method").forEach(el=>{
     el.required=lossMode==="itemized";el.disabled=lossMode!=="itemized";
@@ -160,8 +164,8 @@ document.addEventListener("DOMContentLoaded",()=>{
    '<div class="col-md-6"><label class="form-label">Tanggal &amp; Waktu Transaksi <span class="required-mark">*</span></label><input class="form-control tx-datetime" type="datetime-local" required></div>'+
    '<div class="col-md-6"><label class="form-label">Nominal Deposit / Transfer (Rp) <span class="required-mark">*</span></label><input class="form-control tx-amount" type="number" inputmode="numeric" min="1" max="9007199254740991" step="1" required placeholder="Contoh: 500000"></div>'+
    '<div class="col-md-6"><label class="form-label">Metode Pembayaran <span class="required-mark">*</span></label><select class="form-select tx-method" required><option value="">Pilih metode</option><option>Transfer Bank</option><option>E-Wallet</option><option>QRIS</option><option>Kripto</option><option>Lainnya</option></select></div>'+
-   '<div class="col-md-6"><label class="form-label">Nama Bank / PJP / Penyedia Tujuan <span class="optional-label">Opsional</span></label><input class="form-control tx-provider" maxlength="160" placeholder="Nama penyedia tujuan jika diketahui"></div>'+
-   '<div class="col-md-6"><label class="form-label">Nomor Rekening / Akun / Alamat Wallet Tujuan <span class="optional-label">Opsional</span></label><input class="form-control tx-destination" maxlength="220" placeholder="Nomor rekening, akun, atau alamat wallet"></div>'+
+   '<div class="col-md-6"><label class="form-label">Nama Bank / PJP / Penyedia Tujuan <span class="required-mark">*</span></label><input class="form-control tx-provider" maxlength="160" required placeholder="Nama bank atau penyedia tujuan"></div>'+
+   '<div class="col-md-6"><label class="form-label">Nomor Rekening / Akun / Alamat Wallet Tujuan <span class="required-mark">*</span></label><input class="form-control tx-destination" maxlength="220" required placeholder="Nomor rekening, akun, merchant, atau alamat wallet"></div>'+
    '<div class="col-md-6"><label class="form-label">Nama Pemilik Rekening Tujuan / Merchant <span class="optional-label">Opsional</span></label><input class="form-control tx-owner" maxlength="180" placeholder="Nama pemilik atau merchant"></div>'+
    '<div class="col-12"><label class="form-label">Nomor Referensi / ID Transaksi / Hash <span class="optional-label">Opsional</span></label><input class="form-control tx-reference" maxlength="180" placeholder="Nomor referensi, ID transaksi, atau hash"></div>'+
    '</div>';
@@ -177,6 +181,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   const add=(files,category)=>files.forEach(file=>entries.push({file,category,transaction_index:null}));
   add(fileList("reporter_identity"),"reporter_identity");
   add(fileList("victim_identity"),"victim_identity");
+  add(fileList("authorization_letter"),"representation_authorization");
   add(fileList("source_information"),"source_information");
   add(fileList("transaction_history_evidence"),"transaction_history_evidence");
   if(selectedRadio("account_access")==="accessible")add(fileList("account_access_evidence"),"accessible_account_proof");
@@ -192,6 +197,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
   if(total>MAX_TOTAL_SIZE)throw new Error("Ukuran seluruh dokumen maksimal 10 MB.");
   if(selectedRadio("is_direct_victim")==="yes"&&fileList("reporter_identity").length!==1)throw new Error("Unggah satu kartu identitas pelapor karena Anda melaporkan sebagai korban langsung.");
+  if(selectedRadio("is_direct_victim")==="no"&&fileList("victim_identity").length!==1)throw new Error("Unggah satu identitas korban yang Anda wakili.");
+  if(selectedRadio("is_direct_victim")==="no"&&fileList("authorization_letter").length!==1)throw new Error("Unggah satu surat kuasa atau bukti kewenangan mewakili korban.");
   if(!fileList("transaction_history_evidence").length)throw new Error("Unggah bukti riwayat transaksi, mutasi, atau bukti transfer.");
   if(selectedRadio("account_access")==="accessible"&&!fileList("account_access_evidence").length)throw new Error("Unggah bukti tampilan akun atau riwayat deposit/withdraw.");
   if(selectedRadio("account_access")==="blocked"&&!fileList("blocked_chat_evidence").length)throw new Error("Unggah bukti pemblokiran atau percakapan terkait.");
@@ -225,6 +232,9 @@ document.addEventListener("DOMContentLoaded",()=>{
    sender_bank:field("sender_bank"),
    sender_account:field("sender_account"),
    sender_account_name:field("sender_account_name"),
+   reported_account_provider:field("reported_account_provider"),
+   reported_account_identifier:field("reported_account_identifier"),
+   reported_account_owner:field("reported_account_owner"),
    loss_mode:lossMode,
    declared_total_loss:declared,
    transactions,
@@ -266,6 +276,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    data.set("incident_location","");
    data.set("description",field("chronology"));
    data.set("consent",$("consent").checked?"yes":"");
+   data.set("consent_version",field("consent_version"));
    data.set("report_payload",JSON.stringify(details));
    const deviceInfo=window.PusatLaporan?.deviceHint?await PusatLaporan.deviceHint():{};
    data.set("device_info",JSON.stringify(deviceInfo||{}));
