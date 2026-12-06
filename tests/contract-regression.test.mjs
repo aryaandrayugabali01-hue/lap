@@ -92,7 +92,7 @@ test("backend mewajibkan mode kerugian dan sumber dana tanpa bypass", () => {
 });
 
 test("batas dan signature upload sesuai implementasi", () => {
-  assert.match(formJs, /MAX_FILES=20,MAX_FILE_SIZE=1024\*1024,MAX_TOTAL_SIZE=10\*1024\*1024/);
+  assert.match(formJs, /MAX_TRANSACTIONS=10,MAX_FILES=20,MAX_FILE_SIZE=1000000,MAX_TOTAL_SIZE=10000000/);
   assert.match(worker, /MAX_ATTACHMENT_BYTES = 1000000/);
   assert.match(worker, /MAX_ATTACHMENTS = 20/);
   assert.match(worker, /MAX_TOTAL_ATTACHMENT_BYTES = MAX_ATTACHMENT_BYTES \* 10/);
