@@ -180,8 +180,10 @@ document.addEventListener("DOMContentLoaded",()=>{
   const entries=[];
   const add=(files,category)=>files.forEach(file=>entries.push({file,category,transaction_index:null}));
   add(fileList("reporter_identity"),"reporter_identity");
-  add(fileList("victim_identity"),"victim_identity");
-  add(fileList("authorization_letter"),"representation_authorization");
+  if(selectedRadio("is_direct_victim")==="no"){
+   add(fileList("victim_identity"),"victim_identity");
+   add(fileList("authorization_letter"),"representation_authorization");
+  }
   add(fileList("source_information"),"source_information");
   add(fileList("transaction_history_evidence"),"transaction_history_evidence");
   if(selectedRadio("account_access")==="accessible")add(fileList("account_access_evidence"),"accessible_account_proof");
