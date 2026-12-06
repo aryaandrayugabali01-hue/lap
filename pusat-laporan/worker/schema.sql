@@ -33,12 +33,14 @@ CREATE TABLE IF NOT EXISTS reports (
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
   consent_version TEXT,
-  consent_at TEXT
+  consent_at TEXT,
+  retention_hold INTEGER NOT NULL DEFAULT 0 CHECK (retention_hold IN (0,1))
 );
 
 CREATE INDEX IF NOT EXISTS idx_reports_created_at ON reports(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_reports_status ON reports(status);
 CREATE INDEX IF NOT EXISTS idx_reports_ticket ON reports(ticket);
+CREATE INDEX IF NOT EXISTS idx_reports_retention_status ON reports(status, retention_hold, updated_at);
 
 CREATE TABLE IF NOT EXISTS report_attachments (
   id TEXT PRIMARY KEY,
