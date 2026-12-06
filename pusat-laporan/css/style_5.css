@@ -37,15 +37,6 @@
     background: #f9f3f3;
 }
 
-.guest-index-privasi-content {
-    max-height: 300px;
-    overflow-y: auto;
-    padding: 20px;
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-}
-
 .guest-index-faq-section {
     background: #fceeee;
 }
@@ -108,7 +99,6 @@
 .guest-index-accordion .accordion-body{padding:3px 16px 15px;color:#514649;font-size:.88rem;line-height:1.55}
 .guest-index-privasi-section{padding:17px 0 20px;background:#fff3f5}
 .guest-index-privasi-section .section-title{margin-bottom:14px}
-.guest-index-privasi-content{display:grid;gap:12px;max-width:900px;max-height:none;overflow:visible;padding:0;background:transparent;border-radius:0;box-shadow:none}
 .guest-index-privacy-summary,.guest-index-privacy-detail{border:1px solid rgba(133,9,20,.06);border-radius:14px;background:#fff;box-shadow:0 2px 9px rgba(40,13,18,.045)}
 .guest-index-privacy-summary{display:flex;align-items:center;gap:14px;min-height:82px;padding:14px 17px}
 .guest-index-privacy-icon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;color:var(--report-maroon);font-size:2rem}
@@ -160,20 +150,26 @@ body:has(.guest-index-hero-section) footer p{line-height:1.45}
 .guest-index-privacy-hint{margin:0 auto 12px;color:#76696b;font-size:.75rem}
 .guest-index-privasi-content{
   display:block;
+  box-sizing:border-box;
+  width:100%;
   max-width:900px;
-  height:310px;
-  max-height:310px;
+  height:min(350px,52vh);
+  min-height:220px;
+  max-height:350px;
+  margin-inline:auto;
   overflow-x:hidden;
   overflow-y:auto;
-  overscroll-behavior:contain;
+  overscroll-behavior-y:contain;
   -webkit-overflow-scrolling:touch;
   touch-action:pan-y;
   scrollbar-gutter:stable;
-  padding:14px 16px 18px;
-  border:1px solid rgba(133,9,20,.08);
-  border-radius:13px;
+  scrollbar-width:thin;
+  scrollbar-color:#b96d76 #f7e9ec;
+  padding:16px 18px 20px;
+  border:1px solid rgba(133,9,20,.09);
+  border-radius:16px;
   background:#fff;
-  box-shadow:0 3px 12px rgba(40,13,18,.055);
+  box-shadow:0 4px 16px rgba(40,13,18,.07);
   scroll-behavior:smooth;
 }
 .guest-index-privasi-content:focus-visible{outline:2px solid rgba(133,9,20,.42);outline-offset:3px}
@@ -201,7 +197,13 @@ body:has(.guest-index-hero-section) footer p{line-height:1.45}
 .guest-index-contact-icon{overflow:hidden;background:#fff}
 .guest-index-contact-icon img{display:block;width:36px;height:36px;object-fit:contain;border-radius:50%}
 @media(max-width:767.98px){
- .guest-index-privasi-content{height:285px;max-height:285px;padding:12px 13px 16px}
+ .guest-index-privasi-content{
+   height:min(320px,50vh);
+   min-height:220px;
+   max-height:320px;
+   padding:13px 14px 16px;
+   border-radius:14px;
+ }
  .guest-index-privacy-summary{gap:10px;padding-bottom:11px}
  .guest-index-privacy-icon{flex-basis:38px;width:38px;height:38px;font-size:1.8rem}
  .guest-index-privacy-scroll h3{font-size:.84rem}
@@ -209,25 +211,3 @@ body:has(.guest-index-hero-section) footer p{line-height:1.45}
  .guest-index-privacy-hint{font-size:.7rem}
 }
 @media(prefers-reduced-motion:reduce){.guest-index-privasi-content{scroll-behavior:auto}}
-
-
-/* Reference adjustment: keep the privacy panel compact and scroll its contents internally. */
-.guest-index-privasi-content{
-  height:420px;
-  max-height:420px;
-  overflow-y:auto;
-  overflow-x:hidden;
-  padding:14px 16px 18px;
-  border-radius:16px;
-  overscroll-behavior:contain;
-  -webkit-overflow-scrolling:touch;
-  scrollbar-gutter:stable;
-  touch-action:pan-y;
-}
-@media(max-width:767.98px){
-  .guest-index-privasi-content{
-    height:420px;
-    max-height:420px;
-    padding:14px 14px 18px;
-  }
-}
