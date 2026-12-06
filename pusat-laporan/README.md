@@ -29,7 +29,7 @@ Alamat lama `/user`, `/user/`, dan `/user/index.html` diarahkan ke beranda utama
 - Login hanya menggunakan satu ID admin. Nilai SHA-256 disimpan pada Worker Secret `ADMIN_ACCESS_ID_HASH`; ID asli tidak disimpan di repository.
 - Sesi menggunakan cookie `__Host-pl_admin_session` dengan atribut HttpOnly, Secure, SameSite=Strict dan masa berlaku 8 jam.
 - Login dibatasi 5 kegagalan per IP dalam jendela 15 menit, kemudian jeda 15 menit.
-- API admin untuk perubahan data memeriksa Origin dan Fetch Metadata.
+- `POST /api/reports`, login admin, dan endpoint admin mutatif memeriksa Origin dan Fetch Metadata; pengiriman laporan harus berasal dari origin Worker yang sama.
 - Daftar laporan menampilkan maksimal 200 hasil terbaru untuk satu permintaan; pencarian dan filter diterapkan di sisi database.
 - Detail meliputi identitas pelapor/korban, rincian kategori dan platform, rekening pengirim, daftar transaksi, total kerugian, status akses akun, jawaban refleksi, lampiran berlabel, metadata jaringan/perangkat, riwayat status, dan tanggapan petugas.
 
