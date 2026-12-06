@@ -94,6 +94,7 @@
             <div class="detail-section"><h3>IP dan Lokasi Jaringan Terdeteksi</h3><div class="technical-banner"><i class="bi bi-globe2"></i><div><strong id="detail-ip">-</strong><span>Alamat IP yang diterima server melalui koneksi Cloudflare</span></div></div><div class="data-grid" id="network-data"></div><p class="technical-note">Lokasi IP adalah estimasi kota/wilayah dari jaringan, bukan alamat jalan atau rumah. Informasi dapat berubah saat pelapor memakai VPN, proxy, atau jaringan operator seluler.</p></div>
             <div class="detail-section"><h3>Perangkat yang Digunakan</h3><div class="device-banner"><i class="bi bi-phone"></i><div><strong id="detail-device">Tidak teridentifikasi</strong><span id="detail-device-sub">Informasi perangkat terdeteksi dari browser</span></div></div><div class="data-grid" id="device-data"></div><details class="ua-details"><summary>Lihat User-Agent lengkap</summary><code id="detail-ua"></code></details></div>
             <div class="detail-section"><h3>Riwayat Status</h3><div id="admin-history" class="admin-history"></div></div>
+             <div class="detail-section"><h3>Riwayat Penahanan Retensi</h3><div id="retention-history" class="admin-history"></div></div>
             <div class="detail-section"><h3>Tanggapan Sebelumnya</h3><div id="admin-responses" class="admin-responses"></div></div>
             <div class="detail-section action-section">
               <h3>Tindak Lanjut</h3>
@@ -103,6 +104,8 @@
               <textarea id="response-message" class="form-control" rows="4" maxlength="5000" placeholder="Tulis tanggapan yang akan terlihat saat pelapor mengecek nomor tiket..."></textarea>
               <p class="technical-note">Tanggapan yang disimpan akan dapat dilihat oleh pemegang nomor tiket.</p>
               <div class="form-check mt-3"><input class="form-check-input" type="checkbox" id="retention-hold"><label class="form-check-label" for="retention-hold">Tahan penghapusan otomatis. Aktifkan hanya jika laporan masih terkait sengketa, pemeriksaan, atau kewajiban hukum.</label></div>
+               <label class="form-label mt-3" for="retention-hold-reason">Alasan penahanan / pelepasan retensi</label>
+               <textarea id="retention-hold-reason" class="form-control" rows="2" maxlength="500" placeholder="Wajib diisi minimal 10 karakter ketika status penahanan diubah."></textarea>
               <p class="technical-note">Laporan berstatus Selesai atau Ditolak akan dihapus otomatis setelah masa retensi 24 bulan, kecuali penahanan ini diaktifkan.</p>
               <button id="save-response" class="btn btn-admin-primary w-100 mt-2"><i class="bi bi-send me-2"></i>Simpan Perubahan dan Tanggapan</button>
               <div id="detail-message" class="mt-3" aria-live="polite"></div>
