@@ -195,15 +195,19 @@ document.addEventListener("DOMContentLoaded",()=>{
     }
   }
   $("update-status").value=r.status;
+  $("retention-hold").checked=Number(r.retention_hold||0)===1;
+  $("retention-hold").dataset.initial=String($("retention-hold").checked);
   $("response-message").value="";
  }
  $("save-response").addEventListener("click",async()=>{
   if(!selectedId)return;
   const status=$("update-status").value,response=$("response-message").value.trim();
-  if(!response&&!status){return;}
+  const retentionHold=$("retention-hold").checked;
+  const holdChanged=String(retentionHold)!==$("retention-hold").dataset.initial;
+  if(!response&&!status&&!holdChanged){return;}
   const btn=$("save-response");btn.disabled=true;btn.textContent="Menyimpan...";
   try{
-   const result=await api("/api/admin/reports/"+encodeURIComponent(selectedId),{method:"PATCH",body:JSON.stringify({status,response})});
+   const result=await api("/api/admin/reports/"+encodeURIComponent(selectedId),{method:"PATCH",body:JSON.stringify({status,response,retention_hold:retentionHold})});
    $("response-message").value="";message($("detail-message"),"Perubahan berhasil disimpan.","success");
    await loadReports();await openReport(selectedId);
   }catch(err){message($("detail-message"),err.message);}
