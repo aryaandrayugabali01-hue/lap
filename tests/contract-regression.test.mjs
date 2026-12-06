@@ -68,6 +68,10 @@ test("pertanyaan sumber dana final wajib dan dikirim melalui payload", () => {
   assert.match(form, /id="source_funds"[^>]*required/);
   assert.match(formJs, /source_funds:field\("source_funds"\)/);
   assert.match(formJs, /data\.set\("report_payload",JSON\.stringify\(details\)\)/);
+  assert.ok(formJs.includes("function syncPhoneValidity()"));
+  assert.ok(formJs.includes("digits<7||digits>20"));
+  assert.ok(formJs.includes(String.raw`value.replace(/\D/g,"")`));
+  assert.ok(worker.includes("phoneDigits.length < 7 || phoneDigits.length > 20"));
 });
 
 test("dua pertanyaan refleksi final tetap wajib di frontend dan backend", () => {
