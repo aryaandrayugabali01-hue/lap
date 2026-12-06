@@ -45,6 +45,15 @@ for (const asset of assetUrls) {
   assert.equal(response.status, 200, "Aset gagal dimuat: " + asset);
 }
 
+const liveFormJsResponse = await fetch(new URL("/user/js/form.js?v=20261206-09", origin), {
+  signal: AbortSignal.timeout(20000)
+});
+assert.equal(liveFormJsResponse.status, 200, "JavaScript formulir produksi harus HTTP 200");
+const liveFormJs = await liveFormJsResponse.text();
+assert.ok(liveFormJs.includes("MAX_FILE_SIZE=1000000,MAX_TOTAL_SIZE=10000000"), "Browser harus memakai batas byte yang sama dengan Worker");
+assert.ok(liveFormJs.includes("function syncPhoneValidity()"), "Validasi digit WhatsApp harus tersedia di JavaScript produksi");
+assert.ok(liveFormJs.includes(String.raw`value.replace(/\D/g,"")`), "Validasi WhatsApp harus menghitung digit, bukan panjang teks");
+
 const missingTicket = "RPT-2026-" + "0".repeat(32);
 const ticketResponse = await fetch(new URL("/api/status?ticket=" + missingTicket, origin), {
   headers: { accept: "application/json" },
