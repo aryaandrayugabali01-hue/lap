@@ -22,7 +22,7 @@ const REPORT_COOLDOWN_MS = 15 * 60 * 1000;
 const REPORT_RETENTION_DAYS = 730;
 const ADMIN_SESSION_SECONDS = 8 * 60 * 60;
 const ADMIN_COOKIE = "__Host-pl_admin_session";
-const ASSET_VERSION = "a85c0a88e32756f1c60dd352359072b239eeeaf4";
+const ASSET_VERSION = "d7431b6a7cd3c922f55c84cbd0552fc03cf765e6";
 const ASSET_CDN_BASE = "https://cdn.jsdelivr.net/gh/aryaandrayugabali01-hue/lap@"+ASSET_VERSION+"/pusat-laporan";
 
 const SECURITY_HEADERS = {
@@ -667,12 +667,13 @@ async function handleApi(request, env, url) {
       const id = reportMatch[1];
       const report = await db.prepare("SELECT * FROM reports WHERE id=?").bind(id).first();
       if (!report) return error("Laporan tidak ditemukan.", 404);
-      const [history, responses, attachments] = await Promise.all([
+      const [history, responses, attachments, retentionEvents] = await Promise.all([
         db.prepare("SELECT status,note,actor,created_at FROM report_status_history WHERE report_id=? ORDER BY created_at ASC").bind(id).all(),
         db.prepare("SELECT message,actor,created_at FROM report_responses WHERE report_id=? ORDER BY created_at ASC").bind(id).all(),
-        db.prepare("SELECT id,original_name,content_type,size_bytes,document_type,transaction_index,created_at FROM report_attachments WHERE report_id=? ORDER BY created_at ASC").bind(id).all()
+        db.prepare("SELECT id,original_name,content_type,size_bytes,document_type,transaction_index,created_at FROM report_attachments WHERE report_id=? ORDER BY created_at ASC").bind(id).all(),
+        db.prepare("SELECT retention_hold,reason,actor,created_at FROM report_retention_events WHERE report_id=? ORDER BY created_at ASC").bind(id).all()
       ]);
-      return json({ report: { ...report, history: history.results || [], responses: responses.results || [], attachments: attachments.results || [] } });
+      return json({ report: { ...report, history: history.results || [], responses: responses.results || [], attachments: attachments.results || [], retention_events: retentionEvents.results || [] } });
     }
 
     const attachmentMatch = path.match(/^\/api\/admin\/attachments\/([a-f0-9-]{36})$/i);
@@ -696,6 +697,7 @@ async function handleApi(request, env, url) {
       if (!current) return error("Laporan tidak ditemukan.", 404);
       const nextStatus = clean(body.status, 40);
       const response = clean(body.response, 5000);
+      const retentionReason = clean(body.retention_hold_reason, 500);
       const hasRetentionHold = Object.prototype.hasOwnProperty.call(body, "retention_hold");
       let retentionHold = null;
       if (hasRetentionHold) {
@@ -704,6 +706,8 @@ async function handleApi(request, env, url) {
         else return error("Pilihan penahanan masa retensi tidak valid.");
       }
       if (nextStatus && !ALLOWED_STATUSES.includes(nextStatus)) return error("Pilihan status tidak valid.");
+      const retentionChanged = retentionHold !== null && retentionHold !== Number(current.retention_hold || 0);
+      if (retentionChanged && retentionReason.length < 10) return error("Alasan perubahan retensi wajib diisi minimal 10 karakter.");
       if (!nextStatus && !response && retentionHold === null) return error("Isi perubahan status, tanggapan, atau pengaturan retensi.");
       const now = new Date().toISOString();
       const statements = [];
@@ -718,8 +722,10 @@ async function handleApi(request, env, url) {
         statements.push(db.prepare("INSERT INTO report_responses (id,report_id,message,actor,created_at) VALUES (?,?,?,?,?)")
           .bind(crypto.randomUUID(),id,response,"admin",now));
       }
-      if (retentionHold !== null && retentionHold !== Number(current.retention_hold || 0)) {
+      if (retentionChanged) {
         statements.push(db.prepare("UPDATE reports SET retention_hold=?,updated_at=? WHERE id=?").bind(retentionHold,now,id));
+        statements.push(db.prepare("INSERT INTO report_retention_events (id,report_id,retention_hold,reason,actor,created_at) VALUES (?,?,?,?,?,?)")
+          .bind(crypto.randomUUID(),id,retentionHold,retentionReason,"admin",now));
       }
       await db.batch(statements);
       return json({ ok: true, status: nextStatus || current.status, retention_hold: retentionHold === null ? Number(current.retention_hold || 0) : retentionHold, updated_at: now });
