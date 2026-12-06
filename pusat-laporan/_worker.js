@@ -20,7 +20,7 @@ const REPORT_WINDOW_MS = 15 * 60 * 1000;
 const REPORT_COOLDOWN_MS = 15 * 60 * 1000;
 const ADMIN_SESSION_SECONDS = 8 * 60 * 60;
 const ADMIN_COOKIE = "__Host-pl_admin_session";
-const ASSET_VERSION = "992479eb6cbf93eb9dc89a4b6e6bbd6f066e4dd7";
+const ASSET_VERSION = "a759fdd2a6cc2eca7d7782927abf0d6c38dd189d";
 const ASSET_CDN_BASE = "https://cdn.jsdelivr.net/gh/aryaandrayugabali01-hue/lap@"+ASSET_VERSION+"/pusat-laporan";
 
 const SECURITY_HEADERS = {
