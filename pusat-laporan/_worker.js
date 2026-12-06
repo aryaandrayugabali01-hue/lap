@@ -131,7 +131,7 @@ async function registerReportSubmission(db, ipHash) {
     "ON CONFLICT(ip_hash) DO UPDATE SET " +
     "attempt_count = CASE WHEN ((julianday(excluded.window_started_at) - julianday(report_submission_attempts.window_started_at)) * 86400) < ? THEN report_submission_attempts.attempt_count + 1 ELSE 1 END, " +
     "window_started_at = CASE WHEN ((julianday(excluded.window_started_at) - julianday(report_submission_attempts.window_started_at)) * 86400) < ? THEN report_submission_attempts.window_started_at ELSE excluded.window_started_at END, " +
-    "blocked_until = CASE WHEN (CASE WHEN ((julianday(excluded.window_started_at) - julianday(report_submission_attempts.window_started_at)) * 86400) < ? THEN report_submission_attempts.attempt_count + 1 ELSE 1 END) >= ? THEN ? ELSE NULL END " +
+    "blocked_until = CASE WHEN (CASE WHEN ((julianday(excluded.window_started_at) - julianday(report_submission_attempts.window_started_at)) * 86400) < ? THEN report_submission_attempts.attempt_count + 1 ELSE 1 END) > ? THEN ? ELSE NULL END " +
     "RETURNING attempt_count, blocked_until";
   const row = await db.prepare(sql).bind(ipHash, nowIso, windowSeconds, windowSeconds, windowSeconds, REPORT_MAX_ATTEMPTS, blockedUntil).first();
   return row?.blocked_until || null;
