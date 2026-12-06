@@ -209,3 +209,12 @@ footer {
  .site-brand-title{font-size:.96rem}
  .site-brand-title::after{font-size:.48rem}
 }
+
+/* Bootstrap success states follow the same red palette across every portal page. */
+:root{--bs-success:#a20d1a;--bs-success-rgb:162,13,26;--bs-success-text-emphasis:#790711;--bs-success-bg-subtle:#fce9ec;--bs-success-border-subtle:#e9b9c1}
+.text-success,.link-success{color:#a20d1a!important}
+.bg-success{background-color:#a20d1a!important}
+.border-success{border-color:#a20d1a!important}
+.btn-success{--bs-btn-color:#fff;--bs-btn-bg:#a20d1a;--bs-btn-border-color:#a20d1a;--bs-btn-hover-bg:#7a0711;--bs-btn-hover-border-color:#7a0711}
+.btn-outline-success{--bs-btn-color:#a20d1a;--bs-btn-border-color:#a20d1a;--bs-btn-hover-color:#fff;--bs-btn-hover-bg:#a20d1a;--bs-btn-hover-border-color:#a20d1a}
+.alert-success{--bs-alert-color:#790711;--bs-alert-bg:#fff0f2;--bs-alert-border-color:#e9b9c1}
