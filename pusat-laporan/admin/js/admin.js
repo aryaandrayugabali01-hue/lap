@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  function clearAdminData(){
   reports=[];selectedId=null;renderList();updateCounts({});
   ["detail-ticket","detail-created","detail-status-badge","report-description","detail-ip","detail-device","detail-device-sub","detail-ua","response-message"].forEach(id=>{const el=$(id);if(el)el.textContent="";});
-  ["reporter-data","report-data","structured-report-data","network-data","device-data","admin-history","admin-responses","attachment-grid"].forEach(id=>{const el=$(id);if(el)el.replaceChildren();});
+  ["reporter-data","report-data","structured-report-data","network-data","device-data","admin-history","retention-history","admin-responses","attachment-grid"].forEach(id=>{const el=$(id);if(el)el.replaceChildren();});
   $("report-detail").classList.add("d-none");$("detail-empty").classList.remove("d-none");
  }
  async function api(path,options={}){
@@ -161,6 +161,13 @@ document.addEventListener("DOMContentLoaded",()=>{
   const history=$("admin-history");history.replaceChildren();
   (r.history||[]).forEach(item=>{const el=document.createElement("div");el.className="admin-history-item";el.innerHTML='<strong>'+escapeHTML(item.status)+'</strong><p>'+escapeHTML(item.note||"")+'</p><time>'+escapeHTML(date(item.created_at))+'</time>';history.append(el);});
   if(!history.children.length)history.innerHTML='<div class="admin-empty">Belum ada riwayat.</div>';
+  const retentionHistory=$("retention-history");retentionHistory.replaceChildren();
+  (r.retention_events||[]).forEach(item=>{
+   const el=document.createElement("div");el.className="admin-history-item";
+   el.innerHTML='<strong>'+(Number(item.retention_hold)===1?"Penahanan diaktifkan":"Penahanan dilepas")+'</strong><p>'+escapeHTML(item.reason||"")+'</p><time>'+escapeHTML(date(item.created_at))+' · '+escapeHTML(item.actor||"admin")+'</time>';
+   retentionHistory.append(el);
+  });
+  if(!retentionHistory.children.length)retentionHistory.innerHTML='<div class="admin-empty">Belum ada perubahan retensi.</div>';
   const responses=$("admin-responses");responses.replaceChildren();
   (r.responses||[]).forEach(item=>{const el=document.createElement("div");el.className="response-card";el.innerHTML='<p>'+escapeHTML(item.message)+'</p><time>'+escapeHTML(date(item.created_at))+'</time>';responses.append(el);});
   if(!responses.children.length)responses.innerHTML='<div class="admin-empty">Belum ada tanggapan.</div>';
@@ -197,6 +204,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   $("update-status").value=r.status;
   $("retention-hold").checked=Number(r.retention_hold||0)===1;
   $("retention-hold").dataset.initial=String($("retention-hold").checked);
+  $("retention-hold-reason").value="";
   $("response-message").value="";
  }
  $("save-response").addEventListener("click",async()=>{
@@ -204,11 +212,13 @@ document.addEventListener("DOMContentLoaded",()=>{
   const status=$("update-status").value,response=$("response-message").value.trim();
   const retentionHold=$("retention-hold").checked;
   const holdChanged=String(retentionHold)!==$("retention-hold").dataset.initial;
+  const retentionReason=$("retention-hold-reason").value.trim();
+  if(holdChanged&&retentionReason.length<10){message($("detail-message"),"Alasan perubahan retensi wajib diisi minimal 10 karakter.");$("retention-hold-reason").focus();return;}
   if(!response&&!status&&!holdChanged){return;}
   const btn=$("save-response");btn.disabled=true;btn.textContent="Menyimpan...";
   try{
-   const result=await api("/api/admin/reports/"+encodeURIComponent(selectedId),{method:"PATCH",body:JSON.stringify({status,response,retention_hold:retentionHold})});
-   $("response-message").value="";message($("detail-message"),"Perubahan berhasil disimpan.","success");
+   const result=await api("/api/admin/reports/"+encodeURIComponent(selectedId),{method:"PATCH",body:JSON.stringify({status,response,retention_hold:retentionHold,retention_hold_reason:retentionReason})});
+   $("response-message").value="";$("retention-hold-reason").value="";message($("detail-message"),"Perubahan berhasil disimpan.","success");
    await loadReports();await openReport(selectedId);
   }catch(err){message($("detail-message"),err.message);}
   finally{btn.disabled=false;btn.innerHTML='<i class="bi bi-send me-2"></i>Simpan Perubahan dan Tanggapan';}
