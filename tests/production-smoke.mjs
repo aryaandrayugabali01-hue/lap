@@ -78,6 +78,17 @@ const crossSiteResponse = await fetch(new URL("/api/reports", origin), {
 });
 assert.equal(crossSiteResponse.status, 403, "Pengiriman lintas-origin harus ditolak");
 
+const sameOriginInvalidResponse = await fetch(new URL("/api/reports", origin), {
+  method: "POST",
+  headers: {
+    Origin: origin,
+    "Sec-Fetch-Site": "same-origin"
+  },
+  body: new FormData(),
+  signal: AbortSignal.timeout(20000)
+});
+assert.equal(sameOriginInvalidResponse.status, 400, "Permintaan same-origin harus mencapai validasi formulir");
+
 console.log(JSON.stringify({
   status: "PASS",
   apiHealth: health,
@@ -88,5 +99,6 @@ console.log(JSON.stringify({
   invalidTicket: ticketResponse.status,
   anonymousAdmin: adminResponse.status,
   crossOriginSubmission: crossSiteResponse.status,
+  sameOriginInvalidForm: sameOriginInvalidResponse.status,
   reportRecordsCreated: 0
 }, null, 2));
