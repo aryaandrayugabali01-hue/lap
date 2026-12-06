@@ -2,7 +2,7 @@
 document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("[data-current-year]").forEach(el=>el.textContent=String(new Date().getFullYear()));});
 window.PusatLaporan={
   notify(message,type="info"){
-    if(window.Swal){Swal.fire({icon:type,title:message,confirmButtonColor:"#16765b"});}
+    if(window.Swal){Swal.fire({icon:type,title:message,confirmButtonColor:"#a20d1a"});}
     else{window.alert(message);}
   },
   async deviceHint(){
