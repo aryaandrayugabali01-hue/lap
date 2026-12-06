@@ -145,7 +145,7 @@ test("semua halaman memakai satu versi cache aset dan Worker pin yang benar", ()
     assert.ok(assets.length > 0, name + ": tidak ada aset lokal");
     assert.ok(assets.every((asset) => asset.endsWith("?v=20261206-09")), name + ": versi cache aset tidak seragam");
   }
-  assert.match(worker, /ASSET_VERSION = "56a5040b0ec414b498b081ff9d3c273825878ac6"/);
+  assert.match(worker, /ASSET_VERSION = "58c1ff411e323f95440d348112e4b01035b319c5"/);
 });
 
 test("instruksi migrasi dan skema mencakup perubahan 0004", () => {
