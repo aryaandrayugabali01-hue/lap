@@ -64,3 +64,16 @@ body.admin-body{margin:0;background:var(--admin-bg);color:var(--admin-ink);font-
 @media(max-width:1050px){.admin-layout{grid-template-columns:310px minmax(0,1fr)}}
 @media(max-width:800px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-layout{grid-template-columns:1fr}.report-list-panel{position:static}.report-list{max-height:310px}.detail-empty{min-height:220px}}
 @media(max-width:520px){.admin-main{padding-top:19px}.admin-heading{align-items:flex-start}.admin-heading h1{font-size:1.35rem}.admin-heading>.btn{font-size:.72rem}.stat-card{min-height:88px;padding:12px}.stat-card strong{font-size:1.5rem}.stat-card>i{right:12px;top:14px;font-size:1.1rem}.detail-section,.detail-top{padding:15px}.data-grid{grid-template-columns:1fr 1fr;gap:10px}.login-card{padding:25px}}
+
+.structured-subsection{padding:12px 0 15px;border-bottom:1px solid #edf1ee}
+.structured-subsection:last-child{border-bottom:0}
+.structured-subsection h4{margin:0 0 11px;color:#176c50;font-size:.8rem;font-weight:800}
+.structured-subsection+.structured-subsection{margin-top:8px}
+.admin-transactions-table{min-width:880px;margin:0;font-size:.69rem}
+.admin-transactions-table th{background:#f1f6f2;color:#486157;white-space:nowrap}
+.admin-transactions-table td{max-width:260px;overflow-wrap:anywhere;white-space:pre-wrap}
+.structured-total{margin:12px 0 0;padding:11px 13px;border-radius:9px;background:#f0f7f2;color:#145c43;font-size:.88rem;font-weight:800}
+.attachment-meta{display:block;padding:7px 7px 0;color:#176c50;font-size:.65rem;font-weight:800}
+.attachment-item span{padding-top:4px}
+.attachment-pdf{display:flex;min-height:112px;align-items:center;justify-content:center;padding:12px;background:#f8f5f5;color:#a20d1a;text-align:center;font-size:.75rem;font-weight:750;text-decoration:none}
+.attachment-pdf:hover{text-decoration:underline;color:#780710}

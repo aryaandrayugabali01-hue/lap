@@ -1,15 +1,17 @@
 const ALLOWED_STATUSES = ["Baru", "Diverifikasi", "Diproses", "Menunggu Pelapor", "Selesai", "Ditolak"];
 const ALLOWED_CATEGORIES = [
-  "Penipuan digital",
-  "Dugaan penipuan investasi atau trading",
-  "Penipuan jual beli atau marketplace",
-  "Penyalahgunaan data atau akun",
-  "Keluhan layanan",
+  "Judi Online / Kasino / Slot",
+  "Taruhan Olahraga / Game Taruhan",
+  "Broker / Platform Trading Ilegal",
+  "Penipuan Trading / Investasi Bodong",
+  "Robot Trading / EA / Sinyal Palsu",
+  "Binary Option / Tebak Harga",
   "Lainnya"
 ];
-const MAX_IMAGE_BYTES = 1000000;
-const MAX_IMAGES = 5;
-const MAX_TOTAL_IMAGE_BYTES = MAX_IMAGE_BYTES * MAX_IMAGES;
+const ALLOWED_PAYMENT_METHODS = ["Transfer Bank", "E-Wallet", "QRIS", "Kripto", "Lainnya"];
+const MAX_ATTACHMENT_BYTES = 1000000;
+const MAX_ATTACHMENTS = 20;
+const MAX_TOTAL_ATTACHMENT_BYTES = MAX_ATTACHMENT_BYTES * 10;
 const LOGIN_MAX_ATTEMPTS = 5;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_COOLDOWN_MS = 15 * 60 * 1000;
@@ -247,14 +249,12 @@ function parseDevice(userAgent, deviceInfo, request) {
     source: model ? (headerModel ? "HTTP Client Hints / User-Agent" : "Informasi browser / User-Agent") : "User-Agent; model tidak tersedia"
   };
 }
-function validImageBytes(type, bytes) {
-  if (type === "image/jpeg") return bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-  if (type === "image/png") {
-    const signature = [0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a];
-    return bytes.length >= signature.length && signature.every((value,index) => bytes[index] === value);
-  }
-  if (type === "image/webp") return bytes.length > 12 && String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
-  return false;
+function detectAttachmentType(bytes) {
+  if (bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  const png = [0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a];
+  if (bytes.length >= png.length && png.every((value,index) => bytes[index] === value)) return "image/png";
+  if (bytes.length > 8 && String.fromCharCode(...bytes.slice(0,5)) === "%PDF-") return "application/pdf";
+  return "";
 }
 function parseGeo(request) {
   const cf = request.cf || {};
@@ -288,46 +288,182 @@ async function handleApi(request, env, url) {
 
   if (method === "POST" && path === "/api/reports") {
     const declaredLength = Number(request.headers.get("Content-Length") || 0);
-    if (declaredLength > MAX_TOTAL_IMAGE_BYTES + 32768) return error("Ukuran total pengiriman terlalu besar. Maksimal 5 MB untuk seluruh gambar.", 413);
+    if (declaredLength > MAX_TOTAL_ATTACHMENT_BYTES + 65536) return error("Ukuran seluruh dokumen terlalu besar. Maksimal gabungan 10 MB.", 413);
     let form;
     try { form = await request.formData(); } catch { return error("Formulir tidak dapat dibaca."); }
+
     const fullName = clean(form.get("full_name"), 120);
     const phone = clean(form.get("phone"), 30);
     const email = clean(form.get("email"), 160);
     const category = clean(form.get("category"), 100);
     const title = clean(form.get("title"), 180);
     const incidentDate = clean(form.get("incident_date"), 20);
-    const incidentLocation = clean(form.get("incident_location"), 180);
     const description = clean(form.get("description"), 10000);
     const phoneDigits = phone.replace(/\D/g, "");
     const incidentDateTimestamp = incidentDate ? Date.parse(incidentDate + "T00:00:00.000Z") : NaN;
-    const validIncidentDate = !incidentDate || (
-      /^\d{4}-\d{2}-\d{2}$/.test(incidentDate) &&
+    const validIncidentDate = /^\d{4}-\d{2}-\d{2}$/.test(incidentDate) &&
       Number.isFinite(incidentDateTimestamp) &&
-      new Date(incidentDateTimestamp).toISOString().slice(0, 10) === incidentDate
-    );
-    if (!/^[0-9+(). -]{7,30}$/.test(phone) || phoneDigits.length < 7 || phoneDigits.length > 20) {
-      return error("Format nomor WhatsApp tidak valid. Masukkan 7 sampai 20 digit angka.");
-    }
-    if (!validIncidentDate) return error("Tanggal kejadian tidak valid.");
-    if (!fullName || !title || description.length < 20 || !ALLOWED_CATEGORIES.includes(category)) {
-      return error("Periksa kembali nama, kategori, judul, dan kronologi laporan.");
-    }
-    if (form.get("consent") !== "yes") return error("Persetujuan pemrosesan data wajib diberikan.");
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return error("Format email tidak valid.");
+      new Date(incidentDateTimestamp).toISOString().slice(0, 10) === incidentDate;
 
-    const files = form.getAll("evidence").filter(f => f && typeof f.arrayBuffer === "function" && f.size > 0);
-    if (files.length > MAX_IMAGES) return error("Maksimal 5 gambar dapat dilampirkan.");
-    const totalImageBytes = files.reduce((total,file) => total + file.size, 0);
-    if (totalImageBytes > MAX_TOTAL_IMAGE_BYTES) return error("Ukuran gabungan seluruh gambar maksimal 5 MB.");
+    if (!fullName || !/^[0-9+(). -]{7,30}$/.test(phone) || phoneDigits.length < 7 || phoneDigits.length > 20) {
+      return error("Nama pelapor dan nomor WhatsApp yang valid wajib diisi.");
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return error("Email pelapor wajib diisi dengan format yang valid.");
+    if (!validIncidentDate) return error("Tanggal kejadian tidak valid.");
+    if (!title || !description || description.length < 20 || !ALLOWED_CATEGORIES.includes(category)) {
+      return error("Periksa kembali kategori, nama platform, dan kronologi laporan.");
+    }
+    if (form.get("consent") !== "yes") return error("Pernyataan persetujuan wajib disetujui.");
+
+    let details;
+    let manifest;
+    try {
+      details = JSON.parse(clean(form.get("report_payload"), 50000));
+      manifest = JSON.parse(clean(form.get("attachment_manifest"), 10000));
+    } catch {
+      return error("Rincian transaksi atau daftar dokumen tidak valid.");
+    }
+    if (!details || typeof details !== "object" || Array.isArray(details) || !Array.isArray(details.transactions) ||
+        !Array.isArray(manifest)) return error("Rincian transaksi atau daftar dokumen tidak valid.");
+    if (typeof details.is_direct_victim !== "boolean") return error("Pilih apakah pelapor merupakan korban langsung.");
+    if (!details.is_direct_victim) {
+      if (!clean(details.victim_name, 120) || !["Keluarga","Kuasa/Perwakilan","Rekan","Lainnya"].includes(clean(details.victim_relationship, 40))) {
+        return error("Nama korban dan hubungan dengan korban wajib diisi untuk laporan perwakilan.");
+      }
+    }
+    if (details.transactions.length < 1 || details.transactions.length > 10) return error("Satu laporan harus memiliki 1 sampai 10 transaksi.");
+    const reportedLinks = clean(details.reported_links, 4000);
+    const platformName = clean(details.platform_name, 180);
+    const reportedPerson = clean(details.reported_person, 180);
+    const incidentDateTime = clean(details.incident_datetime, 40);
+    if (!platformName || platformName !== title || !reportedLinks || !Number.isFinite(Date.parse(incidentDateTime))) {
+      return error("Nama platform, link/kontak terlapor, dan tanggal/waktu kejadian wajib diisi.");
+    }
+    const senderBank = clean(details.sender_bank, 120);
+    const senderAccount = clean(details.sender_account, 180);
+    const senderAccountName = clean(details.sender_account_name, 180);
+    if (!senderBank || !senderAccount || !senderAccountName) return error("Data bank/PJP dan akun pengirim dana wajib lengkap.");
+
+    const normalizedTransactions = [];
+    let totalLoss = 0;
+    for (const tx of details.transactions) {
+      if (!tx || typeof tx !== "object") return error("Salah satu rincian transaksi tidak valid.");
+      const dateTime = clean(tx.date_time, 40);
+      const amount = Number(tx.amount);
+      const methodName = clean(tx.payment_method, 40);
+      const provider = clean(tx.destination_provider, 160);
+      const destination = clean(tx.destination_account, 220);
+      const owner = clean(tx.destination_owner, 180);
+      const reference = clean(tx.reference, 180);
+      if (!Number.isFinite(Date.parse(dateTime)) || !Number.isSafeInteger(amount) || amount <= 0 ||
+          !ALLOWED_PAYMENT_METHODS.includes(methodName) || !provider || !destination || !owner) {
+        return error("Lengkapi tanggal/waktu, nominal, metode, dan seluruh data rekening tujuan pada setiap transaksi.");
+      }
+      totalLoss += amount;
+      if (!Number.isSafeInteger(totalLoss)) return error("Akumulasi nominal transaksi melebihi batas angka yang didukung.");
+      normalizedTransactions.push({
+        date_time: dateTime,
+        amount,
+        payment_method: methodName,
+        destination_provider: provider,
+        destination_account: destination,
+        destination_owner: owner,
+        reference
+      });
+    }
+
+    const accessStatus = clean(details.account_access, 30);
+    const platformAccountId = clean(details.platform_account_id, 180);
+    const blockedAccessDetails = clean(details.blocked_access_details, 4000);
+    if (accessStatus === "accessible" && !platformAccountId) return error("ID akun platform wajib diisi saat akun masih bisa diakses.");
+    if (accessStatus !== "accessible" && accessStatus !== "blocked") return error("Pilih status akses akun platform.");
+    if (accessStatus === "blocked" && !blockedAccessDetails) return error("Keterangan pemutusan akses wajib diisi.");
+    const reflectionReturn = clean(details.reflection_return, 3000);
+    const reflectionSupport = clean(details.reflection_support, 3000);
+    if (reflectionReturn.length < 5 || reflectionSupport.length < 5) return error("Kedua pertanyaan refleksi dan dukungan wajib dijawab.");
+
+    const normalizedDetails = {
+      is_direct_victim: details.is_direct_victim,
+      victim_name: clean(details.victim_name, 120),
+      victim_relationship: clean(details.victim_relationship, 40),
+      platform_name: platformName,
+      reported_person: reportedPerson,
+      reported_links: reportedLinks,
+      incident_datetime: incidentDateTime,
+      sender_bank: senderBank,
+      sender_account: senderAccount,
+      sender_account_name: senderAccountName,
+      transactions: normalizedTransactions,
+      total_loss: totalLoss,
+      account_access: accessStatus,
+      platform_account_id: platformAccountId,
+      blocked_access_details: blockedAccessDetails,
+      reflection_return: reflectionReturn,
+      reflection_support: reflectionSupport
+    };
+
+    const uploadedFiles = form.getAll("attachment").filter(file => file && typeof file.arrayBuffer === "function" && file.size > 0);
+    if (uploadedFiles.length > MAX_ATTACHMENTS || uploadedFiles.length !== manifest.length) {
+      return error("Jumlah dokumen tidak sesuai atau melebihi batas 20 file.");
+    }
+    const allowedDocumentTypes = new Set([
+      "reporter_identity",
+      "victim_identity",
+      "source_information",
+      "transaction_proof",
+      "accessible_account_proof",
+      "blocked_chat_proof"
+    ]);
+    const normalizedManifest = [];
+    for (let index = 0; index < manifest.length; index++) {
+      const item = manifest[index];
+      if (!item || !allowedDocumentTypes.has(item.category)) return error("Jenis dokumen tidak dikenali.");
+      let transactionIndex = null;
+      if (item.category === "transaction_proof") {
+        transactionIndex = Number(item.transaction_index);
+        if (!Number.isInteger(transactionIndex) || transactionIndex < 0 || transactionIndex >= normalizedTransactions.length) {
+          return error("Bukti transaksi tidak terhubung ke baris transaksi yang benar.");
+        }
+      } else if (item.transaction_index !== null && item.transaction_index !== undefined) {
+        return error("Indeks transaksi pada dokumen tidak valid.");
+      }
+      normalizedManifest.push({ category: item.category, transaction_index: transactionIndex });
+    }
+    const countCategory = categoryName => normalizedManifest.filter(item => item.category === categoryName).length;
+    if (details.is_direct_victim && countCategory("reporter_identity") !== 1) return error("Kartu identitas pelapor wajib dilampirkan untuk korban langsung.");
+    if (countCategory("reporter_identity") > 1 || countCategory("victim_identity") > 1 || countCategory("source_information") > 1) {
+      return error("Lampiran identitas dan sumber informasi masing-masing hanya menerima satu file.");
+    }
+    for (let index = 0; index < normalizedTransactions.length; index++) {
+      if (normalizedManifest.filter(item => item.category === "transaction_proof" && item.transaction_index === index).length !== 1) {
+        return error("Setiap transaksi wajib memiliki tepat satu bukti transaksi.");
+      }
+    }
+    if (accessStatus === "accessible" && countCategory("accessible_account_proof") < 1) return error("Bukti akun yang masih dapat diakses wajib diunggah.");
+    if (accessStatus === "blocked" && countCategory("blocked_chat_proof") < 1) return error("Screenshot chat pelaku/CS/mentor wajib diunggah.");
+    if (countCategory("accessible_account_proof") && accessStatus !== "accessible") return error("Jenis lampiran tidak sesuai status akses akun.");
+    if (countCategory("blocked_chat_proof") && accessStatus !== "blocked") return error("Jenis lampiran tidak sesuai status akses akun.");
+
+    let totalAttachmentBytes = 0;
     const validatedFiles = [];
-    for (const file of files) {
-      if (file.size > MAX_IMAGE_BYTES) return error("Setiap gambar maksimal 1 MB.");
-      const type = file.type.toLowerCase();
-      if (!["image/jpeg", "image/png", "image/webp"].includes(type)) return error("Format gambar harus JPG, PNG, atau WEBP.");
+    for (let index = 0; index < uploadedFiles.length; index++) {
+      const file = uploadedFiles[index];
+      if (file.size > MAX_ATTACHMENT_BYTES) return error("Setiap dokumen maksimal 1 MB.");
+      totalAttachmentBytes += file.size;
+      if (totalAttachmentBytes > MAX_TOTAL_ATTACHMENT_BYTES) return error("Ukuran gabungan seluruh dokumen maksimal 10 MB.");
       const bytes = new Uint8Array(await file.arrayBuffer());
-      if (!validImageBytes(type, bytes)) return error("Salah satu lampiran bukan file gambar valid.");
-      validatedFiles.push({ id: crypto.randomUUID(), name: safeFilename(file.name || "bukti"), type, size: bytes.length, bytes });
+      const type = detectAttachmentType(bytes);
+      if (!type) return error("Salah satu dokumen bukan JPG, PNG, atau PDF yang valid.");
+      const meta = normalizedManifest[index];
+      validatedFiles.push({
+        id: crypto.randomUUID(),
+        name: safeFilename(file.name || "dokumen"),
+        type,
+        size: bytes.length,
+        bytes,
+        category: meta.category,
+        transactionIndex: meta.transaction_index
+      });
     }
 
     const ip = clean(request.headers.get("CF-Connecting-IP"), 64) || "unknown";
@@ -339,6 +475,7 @@ async function handleApi(request, env, url) {
     }
     const reportBlock = await registerReportSubmission(db, submissionIpHash);
     if (reportBlock) return json({ error: "Batas pengiriman laporan tercapai. Silakan coba kembali setelah jeda." }, 429, { "Retry-After": "900" });
+
     let deviceInfo = {};
     try { deviceInfo = JSON.parse(clean(form.get("device_info"), 2000) || "{}"); } catch {}
     const userAgent = clean(request.headers.get("User-Agent"), 1000);
@@ -355,19 +492,20 @@ async function handleApi(request, env, url) {
            ip_address,country,region,city,postal_code,as_organization,asn,timezone,user_agent,device_type,device_brand,device_model,
            os_name,browser_name,device_platform,device_platform_version,device_source,created_at,updated_at)
           VALUES (?,?,?,?,?,?,?,?,?,?,'Baru',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
-          .bind(id,ticket,fullName,phone,email || null,category,title,incidentDate || null,incidentLocation || null,description,
+          .bind(id,ticket,fullName,phone,email,category,title,incidentDate,null,description,
             ip,geo.country || null,geo.region || null,geo.city || null,geo.postalCode || null,geo.asOrganization || null,geo.asn,geo.timezone || null,
             userAgent || null,device.type,device.brand || null,device.model || null,device.osName,device.browser,device.platform || null,
             device.platformVersion || null,device.source,now,now),
+        db.prepare("UPDATE reports SET report_details_json=? WHERE id=?").bind(JSON.stringify(normalizedDetails),id),
         db.prepare("INSERT INTO report_status_history (id,report_id,status,note,actor,created_at) VALUES (?,?,?,?,?,?)")
           .bind(crypto.randomUUID(),id,"Baru","Laporan berhasil diterima oleh sistem.","system",now)
       ];
       for (const file of validatedFiles) {
-        statements.push(db.prepare("INSERT INTO report_attachments (id,report_id,original_name,content_type,size_bytes,file_data,created_at) VALUES (?,?,?,?,?,?,?)")
-          .bind(file.id,id,file.name,file.type,file.size,file.bytes,now));
+        statements.push(db.prepare("INSERT INTO report_attachments (id,report_id,original_name,content_type,size_bytes,file_data,document_type,transaction_index,created_at) VALUES (?,?,?,?,?,?,?,?,?)")
+          .bind(file.id,id,file.name,file.type,file.size,file.bytes,file.category,file.transactionIndex,now));
       }
       await db.batch(statements);
-      return json({ ok: true, ticket, created_at: now }, 201);
+      return json({ ok: true, ticket, created_at: now, transaction_count: normalizedTransactions.length, total_loss: totalLoss }, 201);
     } catch (err) {
       console.error("report create failed", err);
       return error("Laporan gagal disimpan. Silakan coba kembali.", 500);
@@ -457,7 +595,7 @@ async function handleApi(request, env, url) {
       const [history, responses, attachments] = await Promise.all([
         db.prepare("SELECT status,note,actor,created_at FROM report_status_history WHERE report_id=? ORDER BY created_at ASC").bind(id).all(),
         db.prepare("SELECT message,actor,created_at FROM report_responses WHERE report_id=? ORDER BY created_at ASC").bind(id).all(),
-        db.prepare("SELECT id,original_name,content_type,size_bytes,created_at FROM report_attachments WHERE report_id=? ORDER BY created_at ASC").bind(id).all()
+        db.prepare("SELECT id,original_name,content_type,size_bytes,document_type,transaction_index,created_at FROM report_attachments WHERE report_id=? ORDER BY created_at ASC").bind(id).all()
       ]);
       return json({ report: { ...report, history: history.results || [], responses: responses.results || [], attachments: attachments.results || [] } });
     }

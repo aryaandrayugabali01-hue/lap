@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS reports (
   incident_date TEXT,
   incident_location TEXT,
   description TEXT NOT NULL,
+  report_details_json TEXT,
   status TEXT NOT NULL DEFAULT 'Baru',
   ip_address TEXT,
   country TEXT,
@@ -44,6 +45,8 @@ CREATE TABLE IF NOT EXISTS report_attachments (
   content_type TEXT NOT NULL,
   size_bytes INTEGER NOT NULL,
   file_data BLOB NOT NULL,
+  document_type TEXT NOT NULL DEFAULT 'evidence',
+  transaction_index INTEGER,
   created_at TEXT NOT NULL,
   FOREIGN KEY(report_id) REFERENCES reports(id) ON DELETE CASCADE
 );

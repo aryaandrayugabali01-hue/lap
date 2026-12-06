@@ -141,6 +141,7 @@
 
             <h3>2. Data yang Anda Berikan</h3>
             <p>Formulir dapat memproses nama lengkap, nomor WhatsApp, alamat email jika diisi, kategori laporan, judul laporan, tanggal kejadian, lokasi kejadian, kronologi, serta gambar bukti yang Anda lampirkan.</p>
+            <p>Untuk laporan Judi &amp; Trading, data tambahan dapat mencakup status pelapor sebagai korban langsung atau perwakilan, nama dan hubungan dengan korban, salinan kartu identitas pelapor atau dokumen pendukung korban, nama platform/terlapor, tautan dan kontak, data rekening atau akun pengirim dan penerima, rincian waktu serta nominal transaksi, metode pembayaran, nomor referensi, ID akun platform, dan jawaban refleksi. Pelapor diminta mengunggah dokumen identitas hanya sesuai kebutuhan verifikasi pada formulir.</p>
             <p>Lampiran yang diterima berupa JPG, PNG, atau WEBP. Maksimal lima gambar dapat dikirimkan, dengan batas ukuran satu megabita untuk setiap gambar.</p>
 
             <h3>3. Data Teknis yang Dicatat</h3>
@@ -163,6 +164,7 @@
 
             <h3>8. Infrastruktur dan Penyedia Layanan</h3>
             <p>Permintaan aplikasi dan penyimpanan laporan berjalan pada Cloudflare Workers dan Cloudflare D1. Isi formulir dikirim ke Worker dan disimpan pada basis data D1. Untuk menampilkan halaman, Worker mengambil file antarmuka seperti CSS, JavaScript, font, dan gambar dari rilis repositori melalui CDN jsDelivr. Pengambilan aset tersebut terpisah dari pengiriman isi formulir; alur aplikasi tidak meneruskan isi laporan ke CDN aset.</p>
+            <p>Dokumen identitas, bukti transaksi, dan lampiran laporan disimpan sebagai file pada basis data D1 bersama metadata jenis dokumen. Lampiran dan rincian tambahan laporan hanya disediakan melalui endpoint administrator yang memerlukan sesi admin yang sah; halaman cek tiket publik tidak menampilkan data tersebut.</p>
 
             <h3>9. Masa Simpan dan Permintaan Penghapusan</h3>
             <p>Pengelola belum menetapkan masa simpan data laporan dan prosedur resmi untuk permintaan akses, koreksi, atau penghapusan data. Ketentuan tersebut akan dipublikasikan setelah kebijakan retensi dan kanal permintaan ditetapkan. Pelapor sebaiknya menyampaikan hanya data yang relevan dan tidak menyertakan rahasia autentikasi atau data yang tidak diperlukan.</p>

@@ -19,7 +19,8 @@ Alamat lama `/user`, `/user/`, dan `/user/index.html` diarahkan ke beranda utama
 - Formulir mengumpulkan identitas pelapor, nomor WhatsApp, kategori, judul, tanggal/lokasi, kronologi, persetujuan pemrosesan, dan hingga 5 gambar.
 - Nomor WhatsApp menerima angka dan pemisah umum; server memeriksa minimal 7 dan maksimal 20 digit.
 - Tanggal kejadian diperiksa sebagai tanggal kalender ISO yang valid.
-- Lampiran: JPG, PNG, WEBP; maksimal 1 MB per gambar dan 5 MB total. Server memeriksa signature file.
+- Formulir Judi & Trading menggunakan kategori terstruktur, identitas pelapor/korban, rekening pengirim, 1–10 transaksi, kalkulasi total otomatis, status akses akun, serta dua jawaban refleksi. Satu laporan difokuskan pada satu platform atau kelompok rekening penampung dari sumber yang sama.
+- Lampiran: JPG, PNG, PDF; maksimal 1 MB per file, 20 file dan 10 MB total. Server memeriksa signature file. Lampiran diberi label jenis dokumen dan indeks transaksi.
 - Setelah laporan disimpan, tiket acak diterbitkan dengan format `RPT-YYYY-[32 karakter heksadesimal]`.
 - Cek status hanya meminta nomor tiket. Data IP, kontak, perangkat, dan lampiran tidak dikirim melalui endpoint publik.
 
@@ -30,7 +31,7 @@ Alamat lama `/user`, `/user/`, dan `/user/index.html` diarahkan ke beranda utama
 - Login dibatasi 5 kegagalan per IP dalam jendela 15 menit, kemudian jeda 15 menit.
 - API admin untuk perubahan data memeriksa Origin dan Fetch Metadata.
 - Daftar laporan menampilkan maksimal 200 hasil terbaru untuk satu permintaan; pencarian dan filter diterapkan di sisi database.
-- Detail meliputi identitas, kronologi, lampiran, metadata jaringan/perangkat, riwayat status, dan tanggapan petugas.
+- Detail meliputi identitas pelapor/korban, rincian kategori dan platform, rekening pengirim, daftar transaksi, total kerugian, status akses akun, jawaban refleksi, lampiran berlabel, metadata jaringan/perangkat, riwayat status, dan tanggapan petugas.
 
 ## API
 
@@ -59,7 +60,7 @@ Saat admin mengubah status sekaligus menulis tanggapan, riwayat status mencatat 
 
 Jalankan `worker/schema.sql` pada database baru. Untuk instalasi lama, jalankan migrasi secara berurutan: `migrations/0002_report_submission_attempts.sql`, lalu `migrations/0003_remove_legacy_admin_settings.sql`. Migrasi 0003 menghapus tabel pengaturan password lama yang sudah tidak digunakan; pada database produksi tabel tersebut telah dipastikan kosong sebelum migrasi.
 
-Lampiran saat ini disimpan sebagai BLOB di D1. R2 belum dikonfigurasi pada infrastruktur yang tersedia; pantau kapasitas database sebelum volume lampiran meningkat.
+Lampiran JPG, PNG, dan PDF saat ini disimpan sebagai BLOB di D1, termasuk dokumen identitas dan bukti transaksi. Metadata jenis dokumen serta indeks transaksi dicatat agar bukti dapat ditautkan ke bagian laporan yang tepat. R2 belum dikonfigurasi pada infrastruktur yang tersedia; pantau kapasitas database sebelum volume lampiran meningkat. Masa retensi dokumen identitas dan lampiran masih belum ditetapkan oleh pengelola.
 
 ## Privasi dan batas layanan
 

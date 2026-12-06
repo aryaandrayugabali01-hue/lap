@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  function clearAdminData(){
   reports=[];selectedId=null;renderList();updateCounts({});
   ["detail-ticket","detail-created","detail-status-badge","report-description","detail-ip","detail-device","detail-device-sub","detail-ua","response-message"].forEach(id=>{const el=$(id);if(el)el.textContent="";});
-  ["reporter-data","report-data","network-data","device-data","admin-history","admin-responses","attachment-grid"].forEach(id=>{const el=$(id);if(el)el.replaceChildren();});
+  ["reporter-data","report-data","structured-report-data","network-data","device-data","admin-history","admin-responses","attachment-grid"].forEach(id=>{const el=$(id);if(el)el.replaceChildren();});
   $("report-detail").classList.add("d-none");$("detail-empty").classList.remove("d-none");
  }
  async function api(path,options={}){
@@ -48,6 +48,63 @@ document.addEventListener("DOMContentLoaded",()=>{
   }catch(err){if(requestId===listRequest)message($("detail-message"),err.message);}
  }
  function updateCounts(c){$("count-total").textContent=c.total??reports.length;$("count-new").textContent=c.baru??0;$("count-process").textContent=c.diproses??0;$("count-done").textContent=c.selesai??0;}
+ function renderStructuredReport(target,raw){
+  target.replaceChildren();
+  let data=null;
+  try{data=raw?JSON.parse(raw):null;}catch(_){}
+  if(!data||typeof data!=="object"){target.innerHTML='<div class="admin-empty">Rincian tambahan tidak tersedia pada laporan ini.</div>';return;}
+  const grid=(title,items)=>{
+   const section=document.createElement("section");section.className="structured-subsection";
+   const heading=document.createElement("h4");heading.textContent=title;section.append(heading);
+   const cells=document.createElement("div");cells.className="data-grid";
+   items.forEach(([label,value])=>{
+    const cell=document.createElement("div");cell.className="data-cell";
+    const name=document.createElement("span");name.textContent=label;
+    const content=document.createElement("strong");content.textContent=value===undefined||value===null||value===""?"-":String(value);
+    cell.append(name,content);cells.append(cell);
+   });
+   section.append(cells);target.append(section);
+  };
+  const direct=data.is_direct_victim===true?"Ya":data.is_direct_victim===false?"Tidak":"-";
+  grid("Data terlapor & pihak terkait",[
+   ["Pelapor korban langsung",direct],["Nama korban",data.victim_name],["Hubungan dengan korban",data.victim_relationship],
+   ["Nama platform / situs / aplikasi",data.platform_name],["Individu / admin / mentor",data.reported_person],
+   ["Link / URL / kontak terlapor",data.reported_links],["Tanggal & waktu kejadian pertama",data.incident_datetime]
+  ]);
+  grid("Rekening / akun pengirim",[
+   ["Nama bank / PJP pengirim",data.sender_bank],["Nomor rekening / akun / wallet pengirim",data.sender_account],
+   ["Nama pemilik rekening / akun pengirim",data.sender_account_name]
+  ]);
+  const transactions=Array.isArray(data.transactions)?data.transactions:[];
+  const section=document.createElement("section");section.className="structured-subsection";
+  const heading=document.createElement("h4");heading.textContent="Daftar transaksi / deposit ("+transactions.length+")";section.append(heading);
+  if(transactions.length){
+   const wrap=document.createElement("div");wrap.className="table-responsive";
+   const table=document.createElement("table");table.className="table table-sm table-bordered align-middle admin-transactions-table";
+   const thead=document.createElement("thead"),headRow=document.createElement("tr");
+   ["#","Tanggal & waktu","Nominal","Metode","Penyedia tujuan","Rekening / akun tujuan","Pemilik / merchant","Referensi"].forEach(label=>{const th=document.createElement("th");th.textContent=label;headRow.append(th);});
+   thead.append(headRow);table.append(thead);
+   const tbody=document.createElement("tbody");
+   const rupiah=new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0});
+   transactions.forEach((tx,index)=>{
+    const tr=document.createElement("tr");
+    [String(index+1),tx.date_time||"-",Number.isFinite(Number(tx.amount))?rupiah.format(Number(tx.amount)):"-",tx.payment_method||"-",tx.destination_provider||"-",tx.destination_account||"-",tx.destination_owner||"-",tx.reference||"-"].forEach(value=>{const td=document.createElement("td");td.textContent=String(value);tr.append(td);});
+    tbody.append(tr);
+   });
+   table.append(tbody);wrap.append(table);section.append(wrap);
+  }else{const empty=document.createElement("p");empty.className="technical-note";empty.textContent="Tidak ada rincian transaksi.";section.append(empty);}
+  const total=document.createElement("p");total.className="structured-total";
+  total.textContent="Total kerugian terhitung: "+new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(data.total_loss||0));
+  section.append(total);target.append(section);
+  grid("Status dan bukti akses akun",[
+   ["Status akses akun",data.account_access==="accessible"?"Masih bisa diakses":data.account_access==="blocked"?"Sudah diblokir atau tidak bisa diakses":data.account_access],
+   ["ID akun platform",data.platform_account_id],["Keterangan pemutusan akses",data.blocked_access_details]
+  ]);
+  grid("Pertanyaan refleksi & dukungan",[
+   ["Jika dana terverifikasi dan kembali, apa hal pertama yang dilakukan?",data.reflection_return],
+   ["Dukungan untuk sesama korban atau lembaga",data.reflection_support]
+  ]);
+ }
  function statusBadge(status){return '<span class="admin-status-badge" data-status="'+escapeHTML(status)+'">'+escapeHTML(status)+'</span>';}
  function renderList(){
   const list=$("report-list");list.replaceChildren();
@@ -76,6 +133,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   dataCells($("reporter-data"),[["Nama lengkap",r.full_name],["WhatsApp",r.phone],["Email",r.email],["Tanggal kejadian",r.incident_date],["Kategori",r.category]]);
   dataCells($("report-data"),[["Judul",r.title],["Lokasi kejadian",r.incident_location],["Waktu diterima",date(r.created_at)]]);
   $("report-description").textContent=r.description||"-";
+  renderStructuredReport($("structured-report-data"),r.report_details_json);
   $("detail-ip").textContent=r.ip_address||"Tidak tersedia";
   dataCells($("network-data"),[["Negara",r.country],["Provinsi / Region",r.region],["Kota",r.city],["Kode pos",r.postal_code],["Provider / Organisasi ASN",r.as_organization],["ASN",r.asn],["Zona waktu",r.timezone],["Waktu IP tercatat",date(r.created_at)]]);
   const brand=r.device_brand||"",model=r.device_model||"";
@@ -91,8 +149,16 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(!responses.children.length)responses.innerHTML='<div class="admin-empty">Belum ada tanggapan.</div>';
   const grid=$("attachment-grid");grid.replaceChildren();
   if(!(r.attachments||[]).length)grid.innerHTML='<div class="admin-empty">Tidak ada gambar lampiran.</div>';
+  const attachmentLabels={
+   reporter_identity:"Identitas pelapor",victim_identity:"Identitas korban / dokumen pendukung",
+   source_information:"Sumber informasi",transaction_proof:"Bukti transaksi",
+   accessible_account_proof:"Bukti akun masih dapat diakses",blocked_chat_proof:"Bukti chat pemblokiran"
+  };
   for(const attachment of (r.attachments||[])){
-    const el=document.createElement("div");el.className="attachment-item";el.innerHTML='<div class="admin-empty">Memuat gambar...</div><span>'+escapeHTML(attachment.original_name)+'</span>';grid.append(el);
+    const el=document.createElement("div");el.className="attachment-item";
+    const kind=document.createElement("small");kind.className="attachment-meta";kind.textContent=(attachmentLabels[attachment.document_type]||"Lampiran")+(attachment.document_type==="transaction_proof"&&Number.isInteger(attachment.transaction_index)?" · Transaksi "+(attachment.transaction_index+1):"");
+    const name=document.createElement("span");name.textContent=attachment.original_name;
+    el.append(kind,name);grid.append(el);
     try{
      const response=await fetch("/api/admin/attachments/"+encodeURIComponent(attachment.id),{credentials:"same-origin",cache:"no-store"});
      if(response.status===401){await logout();return;}
@@ -100,11 +166,14 @@ document.addEventListener("DOMContentLoaded",()=>{
      const blob=await response.blob(),objectUrl=URL.createObjectURL(blob);
      if(requestId!==detailRequest||selectedId!==r.id){URL.revokeObjectURL(objectUrl);return;}
      attachmentUrls.push(objectUrl);
-     const img=document.createElement("img");img.src=objectUrl;img.alt=attachment.original_name;el.replaceChildren(img);
-     const label=document.createElement("span");label.textContent=attachment.original_name;el.append(label);
+     if(attachment.content_type==="application/pdf"){
+      const pdf=document.createElement("a");pdf.className="attachment-pdf";pdf.href=objectUrl;pdf.target="_blank";pdf.rel="noopener noreferrer";pdf.textContent="Buka dokumen PDF";el.insertBefore(pdf,kind);
+     }else{
+      const img=document.createElement("img");img.src=objectUrl;img.alt=attachment.original_name;el.insertBefore(img,kind);
+     }
     }catch(_){
      if(requestId!==detailRequest||selectedId!==r.id)return;
-     el.innerHTML='<div class="admin-empty">Gambar gagal dimuat</div><span>'+escapeHTML(attachment.original_name)+'</span>';
+     const error=document.createElement("div");error.className="admin-empty";error.textContent="Dokumen gagal dimuat";el.insertBefore(error,kind);
     }
   }
   $("update-status").value=r.status;

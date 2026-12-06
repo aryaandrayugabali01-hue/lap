@@ -90,3 +90,52 @@ body{font-family:"Poppins",system-ui,-apple-system,sans-serif;color:var(--ink);b
 .response-item p{font-size:.83rem;white-space:pre-wrap;margin:0}.response-item time{font-size:.68rem;color:var(--muted)}
 .empty-state{border:1px dashed #d6e3da;border-radius:12px;padding:1rem;color:var(--muted);font-size:.82rem;text-align:center}
 @media(max-width:767px){.hero-section h1{font-size:2.35rem}.hero-panel{padding:1.2rem}.service-card p{min-height:0}.result-header,.result-body{padding:1.1rem}.form-actions .btn{width:100%}}
+
+/* Structured Judi & Trading report form */
+.report-spec-container{max-width:1000px}
+.report-scope-note{display:flex;gap:12px;align-items:flex-start;margin:0 0 18px;padding:15px 17px;border:1px solid #f0d5d9;border-left:4px solid #a20d1a;border-radius:11px;background:#fff7f8;color:#4b3336}
+.report-scope-note>i{color:#a20d1a;margin-top:3px}
+.report-scope-note p{margin:0;font-size:.84rem;line-height:1.6}
+.report-spec-form{border-radius:17px}
+.report-spec-section{padding-top:23px;padding-bottom:24px}
+.report-spec-section+.report-spec-section{border-top:1px solid #eee5e6}
+.report-spec-section .form-section-heading{margin-bottom:18px}
+.report-spec-section .form-section-heading h2{font-size:1.05rem}
+.report-spec-section .form-label,.report-fieldset .form-label{font-size:.84rem;font-weight:700;color:#302729}
+.required-mark{color:#b20e1d;font-weight:800}
+.report-fieldset{min-width:0;margin:0;padding:0;border:0}
+.report-radio-row{display:flex;flex-wrap:wrap;gap:10px}
+.report-radio-stack{flex-direction:column;align-items:flex-start}
+.report-choice{display:inline-flex;align-items:center;gap:9px;min-height:43px;padding:9px 14px;border:1px solid #eadde0;border-radius:10px;background:#fff;font-size:.84rem;cursor:pointer}
+.report-choice:has(input:checked){border-color:#a20d1a;background:#fff5f6;color:#790711}
+.report-choice input{width:17px;height:17px;accent-color:#a20d1a}
+.report-conditional-panel{padding:16px;border:1px solid #eee0e2;border-radius:12px;background:#fffafb}
+.report-conditional-panel h3{margin:0 0 14px;font-size:.9rem;font-weight:800;color:#81101a}
+.report-file-input{min-height:44px;padding:.45rem .65rem;background:#fff}
+.report-file-input::file-selector-button{margin:-.45rem .75rem -.45rem -.65rem;padding:.72rem .9rem;border:0;border-right:1px solid #e8dfe1;background:#fff5f6;color:#83101b;font-weight:700}
+.transaction-list{display:grid;gap:14px}
+.transaction-card{padding:16px;border:1px solid #e9dfe1;border-radius:13px;background:#fff;box-shadow:0 3px 12px rgba(55,20,26,.035)}
+.transaction-card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px;padding-bottom:11px;border-bottom:1px solid #f0e9ea}
+.transaction-title{margin:0;color:#83101b;font-size:.95rem;font-weight:800}
+.tx-remove{font-size:.73rem}
+.transaction-controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:14px 0 0}
+.loss-summary{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:17px;padding:17px;border:1px solid #ead4d7;border-radius:12px;background:linear-gradient(105deg,#fff5f6,#fff)}
+.loss-summary span,.loss-summary small{display:block}
+.loss-summary span{font-size:.86rem;font-weight:800;color:#4d3034}
+.loss-summary small{margin-top:4px;color:#76676a;font-size:.72rem}
+.loss-summary output{color:#9b0d1b;font-size:clamp(1.1rem,3vw,1.55rem);font-weight:850;white-space:nowrap}
+.report-spec-form .form-control:focus,.report-spec-form .form-select:focus{border-color:#c45b66;box-shadow:0 0 0 .2rem rgba(162,13,26,.1)}
+.report-spec-form .btn-accent{background:#920b17;border-color:#920b17;color:#fff;font-weight:800}
+.report-spec-form .btn-accent:hover{background:#710710;border-color:#710710}
+.report-spec-form .privacy-consent{border:1px solid #eee0e2;border-radius:12px;background:#fffafb;padding:15px}
+.report-spec-form .form-text{font-size:.72rem;line-height:1.5}
+.report-spec-form textarea{min-height:88px}
+@media(max-width:600px){
+ .report-spec-container{padding-left:12px;padding-right:12px}
+ .report-spec-section{padding:19px 14px}
+ .report-scope-note{padding:13px}
+ .report-choice{width:100%}
+ .transaction-card{padding:13px}
+ .loss-summary{align-items:flex-start;flex-direction:column}
+ .loss-summary output{font-size:1.35rem}
+}

@@ -5,15 +5,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#8b0712">
-  <title>Buat Laporan | Pusat Laporan</title>
+  <title>Form Laporan Judi &amp; Trading | Pusat Laporan</title>
+  <meta name="description" content="Formulir terstruktur untuk laporan dugaan judi online, penipuan trading, dan transaksi terkait.">
   <link rel="stylesheet" href="/css/style_0.css?v=shared-header-20261205-01">
   <link rel="stylesheet" href="/css/style_1.css?v=shared-header-20261205-01">
   <link rel="stylesheet" href="/css/style_2.css?v=shared-header-20261205-01">
   <link rel="stylesheet" href="/css/style_3.css?v=shared-header-20261205-01">
   <link rel="stylesheet" href="/css/style_4.css?v=shared-header-20261205-01">
-  <link rel="stylesheet" href="/css/style_5.css?v=20261206-02">
+  <link rel="stylesheet" href="/css/style_5.css?v=20261206-03">
   <link rel="stylesheet" href="/css/style_6.css?v=shared-header-20261205-01">
-  <link rel="stylesheet" href="/user/css/app.css?v=shared-header-20261205-01">
+  <link rel="stylesheet" href="/user/css/app.css?v=20261206-03">
 </head>
 <body>
   <header class="site-header">
@@ -31,10 +32,10 @@
         </button>
         <div class="collapse navbar-collapse" id="siteMainNav">
           <div class="navbar-nav ms-auto align-items-lg-center site-nav-links">
-          <a class="nav-link" href="/">Beranda</a>
-          <a class="nav-link active" aria-current="page" href="/form">Buat Laporan</a>
-          <a class="nav-link" href="/status">Cek Laporan</a>
-          <a class="nav-link" href="/admin">Admin</a>
+            <a class="nav-link" href="/">Beranda</a>
+            <a class="nav-link active" aria-current="page" href="/form">Buat Laporan</a>
+            <a class="nav-link" href="/status">Cek Laporan</a>
+            <a class="nav-link" href="/admin">Admin</a>
             <a class="btn site-header-cta ms-lg-3" href="/form"><i class="bi bi-send me-2" aria-hidden="true"></i>Lapor Sekarang</a>
           </div>
           <div id="admin-account" class="site-admin-account d-none">
@@ -46,72 +47,138 @@
     </nav>
   </header>
 
-  <main class="page-shell py-5">
-    <div class="container form-container">
+  <main class="page-shell py-4 py-lg-5">
+    <div class="container form-container report-spec-container">
       <div class="page-heading mb-4">
-        <a class="back-link" href="/"><i class="bi bi-arrow-left me-1"></i>Kembali ke Beranda</a>
-        <span class="eyebrow eyebrow-light d-block mt-4">FORMULIR PELAPORAN</span>
-        <h1 class="section-title mt-2">Buat Laporan</h1>
-        <p class="text-muted mb-0">Isi informasi yang diperlukan dengan jelas. Kolom bertanda * wajib diisi.</p>
+        <a class="back-link" href="/"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Kembali ke Beranda</a>
+        <span class="eyebrow eyebrow-light d-block mt-4">FORMULIR VERIFIKASI LAPORAN</span>
+        <h1 class="section-title mt-2">Laporan Judi &amp; Trading</h1>
+        <p class="text-muted mb-0">Lengkapi data pelapor, platform, pengirim dana, dan seluruh transaksi yang terkait.</p>
       </div>
 
-      <form id="report-form" class="form-card" enctype="multipart/form-data" novalidate>
-        <section class="form-section">
-          <div class="form-section-heading"><span class="section-number">01</span><div><h2>Identitas Pelapor</h2><p>Informasi kontak untuk keperluan tindak lanjut.</p></div></div>
+      <div class="report-scope-note">
+        <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+        <p><strong>Satu laporan untuk satu platform terlapor.</strong> Fokuskan satu laporan pada transaksi dari rekening korban ke satu website/aplikasi yang sama, atau satu kelompok rekening penampung dari sumber yang sama. Jika deposit dilakukan ke website/aplikasi yang berbeda, buat laporan terpisah.</p>
+      </div>
+
+      <form id="report-form" class="form-card report-spec-form" enctype="multipart/form-data" novalidate>
+        <section class="form-section report-spec-section">
+          <div class="form-section-heading"><span class="section-number">01</span><div><h2>Data Pelapor &amp; Terlapor</h2><p>Identitas pelapor, korban, kategori, dan platform yang dilaporkan.</p></div></div>
           <div class="row g-3">
-            <div class="col-md-6"><label class="form-label" for="full_name">Nama lengkap *</label><input class="form-control" id="full_name" name="full_name" autocomplete="name" maxlength="120" required placeholder="Masukkan nama lengkap"></div>
-            <div class="col-md-6"><label class="form-label" for="phone">Nomor WhatsApp *</label><input class="form-control" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" pattern="[0-9+(). -]{7,30}" title="Gunakan 7 sampai 30 karakter angka dan pemisah nomor telepon." maxlength="30" required placeholder="Contoh: 08xxxxxxxxxx"></div>
-            <div class="col-12"><label class="form-label" for="email">Email <span class="optional-label">Opsional</span></label><input class="form-control" id="email" name="email" type="email" autocomplete="email" maxlength="160" placeholder="nama@email.com"></div>
+            <div class="col-12">
+              <fieldset class="report-fieldset">
+                <legend class="form-label">Pelapor adalah korban langsung? <span class="required-mark">*</span></legend>
+                <div class="report-radio-row">
+                  <label class="report-choice"><input type="radio" name="is_direct_victim" id="is-direct-yes" value="yes" required><span>Ya</span></label>
+                  <label class="report-choice"><input type="radio" name="is_direct_victim" id="is-direct-no" value="no" required><span>Tidak</span></label>
+                </div>
+              </fieldset>
+            </div>
+            <div class="col-md-6"><label class="form-label" for="full_name">Nama Lengkap Pelapor <span class="required-mark">*</span></label><input class="form-control" id="full_name" maxlength="120" autocomplete="name" required placeholder="Nama sesuai identitas"></div>
+            <div class="col-md-6"><label class="form-label" for="phone">No. HP / WhatsApp Aktif <span class="required-mark">*</span></label><input class="form-control" id="phone" type="tel" inputmode="tel" autocomplete="tel" pattern="[0-9+(). -]{7,30}" maxlength="30" required placeholder="Contoh: 08xxxxxxxxxx"></div>
+            <div class="col-md-6"><label class="form-label" for="email">Email Pelapor <span class="required-mark">*</span></label><input class="form-control" id="email" type="email" autocomplete="email" maxlength="160" required placeholder="nama@email.com"></div>
+            <div class="col-md-6">
+              <label class="form-label" for="reporter_identity">Upload Kartu Identitas Pelapor <span id="reporter-id-required" class="required-mark">*</span></label>
+              <input class="form-control report-file-input" id="reporter_identity" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf">
+              <div class="form-text">Wajib saat pelapor merupakan korban langsung. Format JPG, PNG, PDF.</div>
+            </div>
+            <div class="col-12" id="representative-fields" hidden>
+              <div class="report-conditional-panel">
+                <h3>Data Korban yang Diwakili</h3>
+                <div class="row g-3">
+                  <div class="col-md-6"><label class="form-label" for="victim_name">Nama Lengkap Korban <span class="required-mark">*</span></label><input class="form-control" id="victim_name" maxlength="120" placeholder="Nama lengkap korban"></div>
+                  <div class="col-md-6"><label class="form-label" for="victim_relationship">Hubungan dengan Korban <span class="required-mark">*</span></label><select class="form-select" id="victim_relationship"><option value="">Pilih hubungan</option><option>Keluarga</option><option>Kuasa/Perwakilan</option><option>Rekan</option><option>Lainnya</option></select></div>
+                  <div class="col-12"><label class="form-label" for="victim_identity">Upload Identitas Korban / Dokumen Pendukung <span class="optional-label">Opsional</span></label><input class="form-control report-file-input" id="victim_identity" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"><div class="form-text">Lampirkan bila tersedia dan diperlukan untuk verifikasi perwakilan.</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6"><label class="form-label" for="category">Kategori Laporan <span class="required-mark">*</span></label><select class="form-select" id="category" required><option value="">Pilih kategori</option><option>Judi Online / Kasino / Slot</option><option>Taruhan Olahraga / Game Taruhan</option><option>Broker / Platform Trading Ilegal</option><option>Penipuan Trading / Investasi Bodong</option><option>Robot Trading / EA / Sinyal Palsu</option><option>Binary Option / Tebak Harga</option><option>Lainnya</option></select></div>
+            <div class="col-md-6"><label class="form-label" for="platform_name">Nama Platform / Situs / Aplikasi / Brand Terlapor <span class="required-mark">*</span></label><input class="form-control" id="platform_name" maxlength="180" required placeholder="Nama platform yang sama untuk laporan ini"></div>
+            <div class="col-12"><label class="form-label" for="reported_person">Nama Individu / Admin / Mentor / Pengelola <span class="optional-label">Opsional</span></label><input class="form-control" id="reported_person" maxlength="180" placeholder="Nama admin, mentor, pengelola, atau pihak terkait"></div>
+            <div class="col-12"><label class="form-label" for="reported_links">Link / URL / Kontak Terlapor <span class="required-mark">*</span></label><textarea class="form-control" id="reported_links" rows="3" maxlength="4000" required placeholder="Cantumkan URL utama, link alternatif, username, nomor WhatsApp/Telegram, atau kontak lain yang diketahui."></textarea></div>
+            <div class="col-12"><label class="form-label" for="source_information">Bukti Sumber Informasi <span class="optional-label">Opsional</span></label><input class="form-control report-file-input" id="source_information" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"><div class="form-text">Misalnya screenshot iklan, influencer, grup, promosi, atau tautan phishing. Format JPG, PNG, PDF.</div></div>
           </div>
         </section>
 
-        <section class="form-section">
-          <div class="form-section-heading"><span class="section-number">02</span><div><h2>Informasi Laporan</h2><p>Pilih kategori dan jelaskan kejadian yang dilaporkan.</p></div></div>
+        <section class="form-section report-spec-section">
+          <div class="form-section-heading"><span class="section-number">02</span><div><h2>Kejadian &amp; Rincian Pengirim Dana</h2><p>Jelaskan kejadian dan rekening atau akun yang digunakan untuk mengirim dana.</p></div></div>
           <div class="row g-3">
-            <div class="col-md-6"><label class="form-label" for="category">Kategori laporan *</label><select class="form-select" id="category" name="category" required><option value="">Pilih kategori</option><option>Penipuan digital</option><option>Dugaan penipuan investasi atau trading</option><option>Penipuan jual beli atau marketplace</option><option>Penyalahgunaan data atau akun</option><option>Keluhan layanan</option><option>Lainnya</option></select></div>
-            <div class="col-md-6"><label class="form-label" for="incident_date">Tanggal kejadian</label><input class="form-control" id="incident_date" name="incident_date" type="date"></div>
-            <div class="col-12"><label class="form-label" for="title">Judul laporan *</label><input class="form-control" id="title" name="title" maxlength="180" required placeholder="Ringkas masalah yang Anda alami"></div>
-            <div class="col-12"><label class="form-label" for="incident_location">Lokasi kejadian</label><input class="form-control" id="incident_location" name="incident_location" maxlength="180" placeholder="Kota, wilayah, atau platform terkait"></div>
-            <div class="col-12"><label class="form-label" for="description">Kronologi dan detail laporan *</label><textarea class="form-control" id="description" name="description" rows="6" minlength="20" maxlength="10000" required placeholder="Jelaskan kronologi secara berurutan, waktu kejadian, pihak yang terkait, dan informasi lain yang relevan."></textarea><div class="form-text">Minimal 20 karakter. Jangan masukkan kata sandi, PIN, OTP, atau data autentikasi rahasia.</div></div>
+            <div class="col-md-6"><label class="form-label" for="incident_datetime">Tanggal &amp; Waktu Kejadian Pertama Kali <span class="required-mark">*</span></label><input class="form-control" id="incident_datetime" type="datetime-local" required></div>
+            <div class="col-12"><label class="form-label" for="chronology">Kronologi &amp; Waktu Kejadian <span class="required-mark">*</span></label><textarea class="form-control" id="chronology" rows="6" minlength="20" maxlength="10000" required placeholder="Jelaskan urutan kejadian: awal mengenal platform, ajakan melalui media sosial/grup, janji profit atau taruhan, proses deposit, komunikasi dengan admin/mentor, kendala penarikan, atau kejadian lain. Cantumkan waktu yang diketahui."></textarea><div class="form-text">Minimal 20 karakter. Jangan masukkan password, PIN, OTP, atau kode pemulihan akun.</div></div>
+            <div class="col-md-4"><label class="form-label" for="sender_bank">Nama Bank / PJP Pengirim <span class="required-mark">*</span></label><input class="form-control" id="sender_bank" maxlength="120" required placeholder="Bank atau penyedia pembayaran"></div>
+            <div class="col-md-4"><label class="form-label" for="sender_account">Nomor Rekening / Akun / Wallet Pengirim <span class="required-mark">*</span></label><input class="form-control" id="sender_account" maxlength="180" required placeholder="Nomor rekening, akun, atau wallet"></div>
+            <div class="col-md-4"><label class="form-label" for="sender_account_name">Nama Pemilik Rekening / Akun Pengirim <span class="required-mark">*</span></label><input class="form-control" id="sender_account_name" maxlength="180" required placeholder="Nama pemilik akun pengirim"></div>
           </div>
         </section>
 
-        <section class="form-section">
-          <div class="form-section-heading"><span class="section-number">03</span><div><h2>Bukti Pendukung</h2><p>Unggah beberapa gambar sebagai lampiran laporan.</p></div></div>
-          <label class="upload-zone" for="evidence">
-            <span class="upload-icon"><i class="bi bi-cloud-arrow-up"></i></span>
-            <strong>Pilih gambar bukti</strong>
-            <span>Format JPG, PNG, atau WEBP. Maksimal 5 gambar, 1 MB per gambar.</span>
-            <span class="btn btn-outline-success mt-2">Pilih Gambar</span>
-          </label>
-          <input class="visually-hidden" id="evidence" name="evidence" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-          <div id="image-preview" class="image-preview-grid mt-3" aria-live="polite"></div>
-          <div class="form-text mt-2">Pastikan gambar relevan. Samarkan nomor rekening, nomor identitas, alamat, atau data pribadi lain yang tidak diperlukan.</div>
+        <section class="form-section report-spec-section">
+          <div class="form-section-heading"><span class="section-number">03</span><div><h2>Daftar Rincian Transaksi / Deposit</h2><p>Tambahkan satu baris untuk setiap transfer ke platform yang sama.</p></div></div>
+          <div id="transaction-list" class="transaction-list" aria-live="polite"></div>
+          <div class="transaction-controls">
+            <button class="btn btn-outline-success" id="add-transaction" type="button"><i class="bi bi-plus-circle me-2" aria-hidden="true"></i>Tambah Transaksi</button>
+            <span class="form-text">Maksimal 10 transaksi dalam satu laporan.</span>
+          </div>
+          <div class="loss-summary">
+            <div><span>Total Kerugian / Akumulasi Nominal</span><small>Dihitung otomatis dari seluruh nominal transaksi yang dimasukkan</small></div>
+            <output id="total-loss" for="transaction-list">Rp0</output>
+          </div>
         </section>
 
-        <section class="form-section">
+        <section class="form-section report-spec-section">
+          <div class="form-section-heading"><span class="section-number">04</span><div><h2>Status &amp; Bukti Akun Platform</h2><p>Pilih kondisi akses akun dan lampirkan bukti yang sesuai.</p></div></div>
+          <fieldset class="report-fieldset">
+            <legend class="form-label">Status Akses Akun <span class="required-mark">*</span></legend>
+            <div class="report-radio-row report-radio-stack">
+              <label class="report-choice"><input type="radio" name="account_access" value="accessible" required><span>Masih bisa diakses</span></label>
+              <label class="report-choice"><input type="radio" name="account_access" value="blocked" required><span>Sudah diblokir atau tidak bisa diakses</span></label>
+            </div>
+          </fieldset>
+          <div id="accessible-fields" class="report-conditional-panel mt-3" hidden>
+            <h3>Akun Masih Bisa Diakses</h3>
+            <div class="row g-3">
+              <div class="col-12"><label class="form-label" for="platform_account_id">ID Akun pada Platform <span class="required-mark">*</span></label><input class="form-control" id="platform_account_id" maxlength="180" placeholder="Masukkan ID akun pada website/aplikasi"></div>
+              <div class="col-12"><label class="form-label" for="account_access_evidence">Bukti Tampilan Aplikasi/Website dan Riwayat Deposit/Withdraw <span class="required-mark">*</span></label><input class="form-control report-file-input" id="account_access_evidence" type="file" multiple accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"><div class="form-text">Lampirkan screenshot tampilan akun, riwayat deposit/withdraw yang sesuai mutasi, dan ID akun. Format JPG, PNG, PDF.</div></div>
+            </div>
+          </div>
+          <div id="blocked-fields" class="report-conditional-panel mt-3" hidden>
+            <h3>Akun Diblokir atau Tidak Bisa Diakses</h3>
+            <div class="row g-3">
+              <div class="col-12"><label class="form-label" for="blocked_access_details">Keterangan Pemutusan Akses <span class="required-mark">*</span></label><textarea class="form-control" id="blocked_access_details" rows="4" maxlength="4000" placeholder="Jelaskan kapan dan bagaimana akses terputus, pesan error, pemblokiran, atau alasan yang disampaikan pelaku/CS/mentor."></textarea></div>
+              <div class="col-12"><label class="form-label" for="blocked_chat_evidence">Screenshot Chat Pelaku / CS / Mentor <span class="required-mark">*</span></label><input class="form-control report-file-input" id="blocked_chat_evidence" type="file" multiple accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"><div class="form-text">Lampirkan bukti komunikasi dan informasi pemutusan akses. Format JPG, PNG, PDF.</div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section report-spec-section">
+          <div class="form-section-heading"><span class="section-number">05</span><div><h2>Pertanyaan Refleksi &amp; Dukungan</h2><p>Jawaban digunakan sebagai bagian dari kelengkapan informasi laporan.</p></div></div>
+          <div class="mb-3"><label class="form-label" for="reflection_return">Jika dana sejumlah total kerugian yang Anda laporkan berhasil terverifikasi dan kembali kepada Anda, apa hal pertama yang akan Anda lakukan dengan uang tersebut? <span class="required-mark">*</span></label><textarea class="form-control" id="reflection_return" rows="4" minlength="5" maxlength="3000" required placeholder="Tuliskan jawaban Anda..."></textarea></div>
+          <div><label class="form-label" for="reflection_support">Dukungan seperti apa yang bisa Anda berikan kepada sesama korban atau lembaga ini jika proses sinkronisasi data Anda berhasil? <span class="required-mark">*</span></label><textarea class="form-control" id="reflection_support" rows="4" minlength="5" maxlength="3000" required placeholder="Tuliskan dukungan atau bentuk kontribusi yang Anda maksud..."></textarea></div>
+        </section>
+
+        <section class="form-section report-spec-section">
+          <div class="form-section-heading"><span class="section-number">06</span><div><h2>Pernyataan Persetujuan</h2><p>Periksa kembali seluruh data sebelum mengirimkan laporan.</p></div></div>
           <div class="privacy-consent">
             <div class="form-check">
-              <input class="form-check-input" type="checkbox" id="consent" name="consent" value="yes" required>
-              <label class="form-check-label" for="consent">Saya menyatakan informasi yang diberikan benar dan menyetujui pemrosesan data untuk menangani laporan ini. *</label>
+              <input class="form-check-input" type="checkbox" id="consent" value="yes" required>
+              <label class="form-check-label" for="consent">Saya menyatakan bahwa data di atas benar dan bersedia menunggu hasil audit sistem. <span class="required-mark">*</span></label>
             </div>
-            <p class="small text-muted mb-0 mt-2">Untuk keamanan dan audit, sistem mencatat alamat IP, waktu pengiriman, perkiraan lokasi jaringan, serta informasi browser dan perangkat yang dapat dideteksi. Data teknis tersebut hanya ditampilkan kepada admin berwenang dan tidak ditampilkan pada halaman cek status.</p>
+            <p class="small text-muted mb-0 mt-2">Dengan mengirimkan formulir, Anda menyetujui pemrosesan data identitas, kontak, informasi rekening/akun, rincian transaksi, kronologi, dan dokumen bukti untuk pengelolaan serta verifikasi laporan. Dokumen hanya tersedia melalui akses admin yang sah. Pelajari <a href="/#privacy-title">Kebijakan Privasi</a> sebelum mengirim.</p>
           </div>
         </section>
 
         <div class="form-actions d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
-          <span class="small text-muted"><i class="bi bi-lock-fill me-1"></i>Data laporan tidak dipublikasikan.</span>
-          <button class="btn btn-accent btn-lg" type="submit" id="submit-report"><i class="bi bi-send me-2"></i>Kirim Laporan</button>
+          <span class="small text-muted"><i class="bi bi-lock-fill me-1" aria-hidden="true"></i>Dokumen dan rincian laporan hanya tersedia melalui akses admin.</span>
+          <button class="btn btn-accent btn-lg" type="submit" id="submit-report"><i class="bi bi-send me-2" aria-hidden="true"></i>KIRIM LAPORAN VERIFIKASI</button>
         </div>
         <div id="form-message" class="mt-3" aria-live="polite"></div>
       </form>
 
       <div id="ticket-success" class="success-card d-none mt-4">
-        <div class="success-icon"><i class="bi bi-check-lg"></i></div>
+        <div class="success-icon"><i class="bi bi-check-lg" aria-hidden="true"></i></div>
         <h2>Laporan berhasil dikirim</h2>
-        <p>Simpan nomor tiket berikut. Nomor ini diperlukan untuk melihat status dan tanggapan laporan.</p>
+        <p>Simpan nomor tiket berikut untuk memantau status dan tanggapan laporan.</p>
         <div class="ticket-display" id="created-ticket">RPT-000000</div>
-        <button class="btn btn-outline-success" type="button" id="copy-ticket"><i class="bi bi-copy me-2"></i>Salin Nomor Tiket</button>
+        <button class="btn btn-outline-success" type="button" id="copy-ticket"><i class="bi bi-copy me-2" aria-hidden="true"></i>Salin Nomor Tiket</button>
         <a class="btn btn-accent ms-sm-2 mt-2 mt-sm-0" href="/status">Cek Status Laporan</a>
       </div>
     </div>
@@ -122,6 +189,8 @@
   <script src="/js/script_1.js?v=shared-header-20261205-01"></script>
   <script src="/js/script_2.js?v=shared-header-20261205-01"></script>
   <script src="/js/script_3.js?v=shared-header-20261205-01"></script>
-  <script src="/js/script_4.js?v=shared-header-20261205-01"></script><script src="/user/js/app.js?v=shared-header-20261205-01"></script><script src="/user/js/form.js?v=shared-header-20261205-01"></script>
+  <script src="/js/script_4.js?v=shared-header-20261205-01"></script>
+  <script src="/user/js/app.js?v=shared-header-20261205-01"></script>
+  <script src="/user/js/form.js?v=20261206-03"></script>
 </body>
 </html>
