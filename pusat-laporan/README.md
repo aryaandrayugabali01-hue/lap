@@ -17,6 +17,8 @@ Alamat lama `/user`, `/user/`, dan `/user/index.html` diarahkan ke beranda utama
 ## Portal pengguna
 
 - Formulir mewajibkan nama lengkap, nomor WhatsApp, email, kategori yang tersedia, nama platform, tanggal/waktu kejadian, kronologi, sumber asal dana, data rekening pengirim, pilihan total kerugian atau rincian transaksi, status akses akun, dan dua jawaban refleksi wajib.
+- Mode total kerugian wajib mencatat bank/PJP dan identitas rekening, merchant, atau QRIS tujuan. Mode rincian transaksi mewajibkan bank/PJP dan rekening/akun tujuan pada setiap transaksi.
+- Laporan perwakilan wajib memuat identitas korban dan surat kuasa/bukti kewenangan mewakili. Versi kebijakan persetujuan dan waktu persetujuan dicatat pada setiap laporan.
 - Nomor WhatsApp menerima angka dan pemisah umum; server memeriksa minimal 7 dan maksimal 20 digit.
 - Tanggal kejadian diperiksa sebagai tanggal kalender ISO yang valid.
 - Formulir Judi & Trading menggunakan kategori terstruktur, identitas pelapor/korban, rekening pengirim, 1–10 transaksi, kalkulasi total otomatis, status akses akun, serta dua jawaban refleksi. Satu laporan difokuskan pada satu platform atau kelompok rekening penampung dari sumber yang sama.
@@ -26,7 +28,7 @@ Alamat lama `/user`, `/user/`, dan `/user/index.html` diarahkan ke beranda utama
 
 ## Dashboard admin
 
-- Login hanya menggunakan satu ID admin. Nilai SHA-256 disimpan pada Worker Secret `ADMIN_ACCESS_ID_HASH`; ID asli tidak disimpan di repository.
+- Login saat ini menggunakan satu ID admin bersama. Nilai SHA-256 disimpan pada Worker Secret `ADMIN_ACCESS_ID_HASH`; ID asli tidak disimpan di repository. MFA dan akun individual petugas belum dikonfigurasi dan tetap menjadi syarat sebelum penanganan data korban skala operasional.
 - Sesi menggunakan cookie `__Host-pl_admin_session` dengan atribut HttpOnly, Secure, SameSite=Strict dan masa berlaku 8 jam.
 - Login dibatasi 5 kegagalan per IP dalam jendela 15 menit, kemudian jeda 15 menit.
 - `POST /api/reports`, login admin, dan endpoint admin mutatif memeriksa Origin dan Fetch Metadata; pengiriman laporan harus berasal dari origin Worker yang sama.
@@ -67,7 +69,7 @@ Lampiran JPG, PNG, dan PDF saat ini disimpan sebagai BLOB di D1, termasuk dokume
 - Data teknis yang dicatat meliputi IP koneksi dari Cloudflare, waktu, perkiraan geolokasi jaringan, User-Agent, serta metadata browser/perangkat bila tersedia.
 - Lokasi IP adalah perkiraan jaringan, bukan alamat jalan/rumah. Model perangkat bergantung pada Client Hints/User-Agent.
 - Nomor tiket merupakan kunci akses ringkasan status dan harus dijaga pribadi.
-- Masa retensi formal serta kanal permintaan akses/koreksi/penghapusan data masih menunggu penetapan pengelola.
+- Masa retensi formal serta kanal permintaan akses/koreksi/penghapusan data masih menunggu penetapan pengelola. Rekaman persetujuan menyimpan versi kebijakan dan waktu persetujuan pada kolom `consent_version` dan `consent_at`.
 - Verifikasi manusia Turnstile belum diaktifkan; pembatasan dasar per IP sudah tersedia.
 - Portal ini independen, bukan situs resmi OJK atau instansi pemerintah. Pengiriman laporan tidak otomatis membekukan rekening/transaksi atau menjamin pengembalian dana.
 
