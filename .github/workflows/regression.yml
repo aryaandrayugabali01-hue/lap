@@ -1,0 +1,37 @@
+name: Regression checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "pusat-laporan/**"
+      - "tests/**"
+      - ".github/workflows/regression.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "pusat-laporan/**"
+      - "tests/**"
+      - ".github/workflows/regression.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: |
+          node --check pusat-laporan/_worker.js
+          node --check pusat-laporan/user/js/form.js
+          node --check pusat-laporan/user/js/status.js
+          node --check pusat-laporan/admin/js/admin.js
+      - name: Run contract regression tests
+        run: node --test tests/contract-regression.test.mjs
