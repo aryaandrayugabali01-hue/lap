@@ -35,3 +35,7 @@ jobs:
           node --check pusat-laporan/admin/js/admin.js
       - name: Run contract regression tests
         run: node --test tests/contract-regression.test.mjs
+      - name: Smoke test live production API, pages and assets
+        env:
+          REPORT_BASE_URL: https://pusat-laporan.premiumdigital-id.workers.dev
+        run: node tests/production-smoke.mjs
