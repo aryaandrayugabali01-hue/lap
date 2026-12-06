@@ -7,10 +7,10 @@ body.admin-body{margin:0;background:var(--admin-bg);color:var(--admin-ink);font-
 .admin-account{display:flex;gap:16px;align-items:center;font-size:.8rem}
 .admin-main{max-width:1600px;margin:0 auto;padding:30px clamp(14px,2vw,28px) 60px}
 .login-wrap{min-height:calc(100vh - 130px);display:grid;place-items:center}.login-card{width:min(100%,420px);padding:34px;background:#fff;border:1px solid var(--admin-line);border-radius:18px;box-shadow:0 20px 50px rgba(70,5,15,.06)}
-.login-emblem{width:58px;height:58px;background:#f9e6e9;color:var(--admin-green);display:grid;place-items:center;border-radius:18px;font-size:1.55rem;margin-bottom:20px}
-.admin-kicker{font-size:.68rem;font-weight:800;letter-spacing:1.35px;color:var(--admin-green)}
+.login-emblem{width:58px;height:58px;background:#f9e6e9;color:var(--admin-red);display:grid;place-items:center;border-radius:18px;font-size:1.55rem;margin-bottom:20px}
+.admin-kicker{font-size:.68rem;font-weight:800;letter-spacing:1.35px;color:var(--admin-red)}
 .login-card h1{font-size:1.45rem;font-weight:750;margin:8px 0}.login-card p{color:var(--admin-muted);font-size:.81rem;line-height:1.65;margin-bottom:24px}
-.btn-admin-primary{background:var(--admin-green);color:#fff;border:1px solid var(--admin-green);border-radius:10px;padding:.75rem 1rem;font-weight:650}.btn-admin-primary:hover{background:#7a0711;color:#fff}
+.btn-admin-primary{background:var(--admin-red);color:#fff;border:1px solid var(--admin-red);border-radius:10px;padding:.75rem 1rem;font-weight:650}.btn-admin-primary:hover{background:#7a0711;color:#fff}
 .admin-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
 .admin-heading h1{font-size:1.7rem;font-weight:750;letter-spacing:-.6px;margin:5px 0}.admin-heading p{color:var(--admin-muted);margin:0;font-size:.82rem}
 .stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
@@ -26,7 +26,7 @@ body.admin-body{margin:0;background:var(--admin-bg);color:var(--admin-ink);font-
 .report-list-item{width:100%;border:0;border-bottom:1px solid #f0e3e5;background:#fff;padding:13px 14px;text-align:left;display:block;color:inherit}
 .report-list-item:hover,.report-list-item.active{background:#fff0f2}
 .report-list-item strong{display:block;font-size:.81rem;line-height:1.4;margin:5px 0}
-.report-list-item .ticket-line{font-size:.68rem;color:var(--admin-green);font-weight:750}
+.report-list-item .ticket-line{font-size:.68rem;color:var(--admin-red);font-weight:750}
 .report-list-item .date-line{font-size:.67rem;color:var(--admin-muted)}
 .admin-status-badge{display:inline-block;border-radius:40px;padding:5px 9px;font-size:.66rem;font-weight:750;background:#edf2ef;color:#66585b;white-space:nowrap}
 .admin-status-badge[data-status="Diproses"],.admin-status-badge[data-status="Diverifikasi"]{background:#fff4dc;color:#85590c}
@@ -43,7 +43,7 @@ body.admin-body{margin:0;background:var(--admin-bg);color:var(--admin-ink);font-
 .data-cell{min-width:0}.data-cell span{display:block;font-size:.67rem;color:var(--admin-muted);margin-bottom:3px}.data-cell strong{display:block;font-size:.78rem;font-weight:650;overflow-wrap:anywhere;white-space:pre-wrap}
 .description-box{margin-top:13px;background:#fff8f9;border:1px solid #efe1e3;border-radius:10px;padding:13px;font-size:.8rem;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
 .technical-banner,.device-banner{display:flex;align-items:center;gap:13px;border-radius:11px;padding:13px;background:#fff0f2;margin-bottom:12px}
-.technical-banner>i,.device-banner>i{font-size:1.4rem;color:var(--admin-green)}
+.technical-banner>i,.device-banner>i{font-size:1.4rem;color:var(--admin-red)}
 .technical-banner strong,.device-banner strong{display:block;font-size:.9rem;overflow-wrap:anywhere}.technical-banner span,.device-banner span{display:block;color:var(--admin-muted);font-size:.68rem;margin-top:3px}
 .device-banner{background:#f0f5f9}.device-banner>i{color:#346f91}
 .technical-note{font-size:.68rem;color:#86777a;line-height:1.6;margin:9px 0 0}
