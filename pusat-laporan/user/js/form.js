@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  function syncPhoneValidity(){
   if(!phoneInput)return;
   const value=phoneInput.value.trim();
-  const digits=value.replace(/\\D/g,"").length;
+  const digits=value.replace(/\D/g,"").length;
   phoneInput.setCustomValidity(value&&(digits<7||digits>20)?"Nomor WhatsApp harus memuat 7 sampai 20 digit.":"");
  }
  phoneInput?.addEventListener("input",syncPhoneValidity);
