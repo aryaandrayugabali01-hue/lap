@@ -192,7 +192,7 @@ body{font-family:"Poppins",system-ui,-apple-system,sans-serif;color:var(--ink);b
 .alert-success{--bs-alert-color:#790711;--bs-alert-bg:#fff0f2;--bs-alert-border-color:#e9b9c1}
 .badge.text-bg-success{background:#a20d1a!important;color:#fff!important}
 
-/* Five-step report wizard. */
+/* Three-step report wizard. */
 .report-wizard-progress{margin:0 0 18px;padding:0 0 18px;border:0;border-bottom:1px solid #eddee1;border-radius:0;background:transparent;box-shadow:none}
 .report-wizard-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
 .report-wizard-summary span{color:#8b0712;font-size:.7rem;font-weight:800;letter-spacing:.08em}
@@ -222,7 +222,7 @@ body{font-family:"Poppins",system-ui,-apple-system,sans-serif;color:var(--ink);b
 .wizard-step .form-section-heading h2{color:#790711}
 .wizard-step .form-section-heading p{color:#76696c}
 @media(min-width:760px){
- .report-stepper{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+ .report-stepper{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
  .report-step-trigger{flex-direction:column;justify-content:center;min-height:76px;gap:6px;padding:8px 5px;text-align:center}
  .report-step-trigger .step-dot{flex-basis:31px;width:31px;height:31px}
  .report-step-trigger .step-name{font-size:.68rem}
