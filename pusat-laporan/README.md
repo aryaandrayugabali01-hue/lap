@@ -73,4 +73,4 @@ Lampiran JPG, PNG, dan PDF saat ini disimpan sebagai BLOB di D1, termasuk dokume
 - Verifikasi manusia Turnstile belum diaktifkan; pembatasan dasar per IP sudah tersedia.
 - Portal ini independen, bukan situs resmi OJK atau instansi pemerintah. Pengiriman laporan tidak otomatis membekukan rekening/transaksi atau menjamin pengembalian dana.
 
-Hostname `iasc-jt.my.id` telah ditautkan ke Worker `pusat-laporan`; zona Cloudflare masih `pending` menunggu propagasi nameserver dari registrar. Pengujian HTTP publik dan browser end-to-end dilakukan setelah zona berstatus `active`.
+Hostname `iasc-jt.my.id` sudah aktif pada Worker `pusat-laporan`. Sertifikat Universal SSL berstatus aktif; Always Use HTTPS aktif, minimum TLS 1.2, dan mode SSL `strict`. Pengujian HTTP publik dan browser end-to-end belum berhasil diverifikasi dari sesi audit ini dan harus dituntaskan melalui browser pengguna.
