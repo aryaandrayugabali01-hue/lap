@@ -1,4 +1,5 @@
 const ALLOWED_STATUSES = ["Baru", "Diverifikasi", "Diproses", "Menunggu Pelapor", "Selesai", "Ditolak"];
+const CONSENT_POLICY_VERSION = "2026-12-06-v2";
 const ALLOWED_CATEGORIES = [
   "Judi Online / Kasino / Slot",
   "Taruhan Olahraga / Game Taruhan",
@@ -20,7 +21,7 @@ const REPORT_WINDOW_MS = 15 * 60 * 1000;
 const REPORT_COOLDOWN_MS = 15 * 60 * 1000;
 const ADMIN_SESSION_SECONDS = 8 * 60 * 60;
 const ADMIN_COOKIE = "__Host-pl_admin_session";
-const ASSET_VERSION = "58c1ff411e323f95440d348112e4b01035b319c5";
+const ASSET_VERSION = "5227347c46d1af2daead4354b93536a18a507003";
 const ASSET_CDN_BASE = "https://cdn.jsdelivr.net/gh/aryaandrayugabali01-hue/lap@"+ASSET_VERSION+"/pusat-laporan";
 
 const SECURITY_HEADERS = {
@@ -130,7 +131,7 @@ async function registerReportSubmission(db, ipHash) {
     "ON CONFLICT(ip_hash) DO UPDATE SET " +
     "attempt_count = CASE WHEN ((julianday(excluded.window_started_at) - julianday(report_submission_attempts.window_started_at)) * 86400) < ? THEN report_submission_attempts.attempt_count + 1 ELSE 1 END, " +
     "window_started_at = CASE WHEN ((julianday(excluded.window_started_at) - julianday(report_submission_attempts.window_started_at)) * 86400) < ? THEN report_submission_attempts.window_started_at ELSE excluded.window_started_at END, " +
-    "blocked_until = CASE WHEN (CASE WHEN ((julianday(excluded.window_started_at) - julianday(report_submission_attempts.window_started_at)) * 86400) < ? THEN report_submission_attempts.attempt_count + 1 ELSE 1 END) > ? THEN ? ELSE NULL END " +
+    "blocked_until = CASE WHEN (CASE WHEN ((julianday(excluded.window_started_at) - julianday(report_submission_attempts.window_started_at)) * 86400) < ? THEN report_submission_attempts.attempt_count + 1 ELSE 1 END) >= ? THEN ? ELSE NULL END " +
     "RETURNING attempt_count, blocked_until";
   const row = await db.prepare(sql).bind(ipHash, nowIso, windowSeconds, windowSeconds, windowSeconds, REPORT_MAX_ATTEMPTS, blockedUntil).first();
   return row?.blocked_until || null;
@@ -315,6 +316,8 @@ async function handleApi(request, env, url) {
       return error("Periksa kembali kategori, nama platform, dan kronologi laporan.");
     }
     if (form.get("consent") !== "yes") return error("Pernyataan persetujuan wajib disetujui.");
+    const consentVersion = clean(form.get("consent_version"), 40);
+    if (consentVersion !== CONSENT_POLICY_VERSION) return error("Versi kebijakan persetujuan tidak sesuai. Muat ulang formulir sebelum mengirim laporan.");
 
     let details;
     let manifest;
@@ -350,6 +353,12 @@ async function handleApi(request, env, url) {
     const senderAccount = clean(details.sender_account, 180);
     const senderAccountName = clean(details.sender_account_name, 180);
     if (!senderBank || !senderAccount || !senderAccountName) return error("Data bank/PJP dan akun pengirim dana wajib lengkap.");
+    const reportedAccountProvider = clean(details.reported_account_provider, 160);
+    const reportedAccountIdentifier = clean(details.reported_account_identifier, 220);
+    const reportedAccountOwner = clean(details.reported_account_owner, 180);
+    if (lossMode === "total" && (!reportedAccountProvider || !reportedAccountIdentifier)) {
+      return error("Bank/PJP dan nomor rekening, ID merchant, atau identitas QRIS tujuan wajib diisi pada mode total kerugian.");
+    }
 
     if (lossMode === "total" && details.transactions.length !== 0) {
       return error("Mode total kerugian tidak boleh berisi rincian transaksi satu per satu.");
@@ -370,8 +379,8 @@ async function handleApi(request, env, url) {
       const owner = clean(tx.destination_owner, 180);
       const reference = clean(tx.reference, 180);
       if (!Number.isFinite(Date.parse(dateTime)) || !Number.isSafeInteger(amount) || amount <= 0 ||
-          !ALLOWED_PAYMENT_METHODS.includes(methodName)) {
-        return error("Setiap transaksi wajib memiliki tanggal/waktu, nominal positif, dan metode pembayaran yang valid.");
+          !ALLOWED_PAYMENT_METHODS.includes(methodName) || !provider || !destination) {
+        return error("Setiap transaksi wajib memiliki tanggal/waktu, nominal positif, metode pembayaran, serta bank/PJP dan rekening tujuan yang valid.");
       }
       itemizedTotal += amount;
       if (!Number.isSafeInteger(itemizedTotal)) return error("Akumulasi nominal transaksi melebihi batas angka yang didukung.");
@@ -418,6 +427,9 @@ async function handleApi(request, env, url) {
       sender_bank: senderBank,
       sender_account: senderAccount,
       sender_account_name: senderAccountName,
+      reported_account_provider: reportedAccountProvider,
+      reported_account_identifier: reportedAccountIdentifier,
+      reported_account_owner: reportedAccountOwner,
       loss_mode: lossMode,
       declared_total_loss: declaredTotalLoss,
       transactions: normalizedTransactions,
@@ -436,6 +448,7 @@ async function handleApi(request, env, url) {
     const allowedDocumentTypes = new Set([
       "reporter_identity",
       "victim_identity",
+      "representation_authorization",
       "source_information",
       "transaction_history_evidence",
       "transaction_proof",
@@ -459,7 +472,10 @@ async function handleApi(request, env, url) {
     }
     const countCategory = categoryName => normalizedManifest.filter(item => item.category === categoryName).length;
     if (details.is_direct_victim && countCategory("reporter_identity") !== 1) return error("Kartu identitas pelapor wajib dilampirkan untuk korban langsung.");
-    if (countCategory("reporter_identity") > 1 || countCategory("victim_identity") > 1 || countCategory("source_information") > 1) {
+    if (!details.is_direct_victim && countCategory("victim_identity") !== 1) return error("Identitas korban wajib dilampirkan untuk laporan perwakilan.");
+    if (!details.is_direct_victim && countCategory("representation_authorization") !== 1) return error("Surat kuasa atau bukti kewenangan mewakili korban wajib dilampirkan.");
+    if (details.is_direct_victim && countCategory("representation_authorization") > 0) return error("Dokumen surat kuasa hanya digunakan pada laporan perwakilan.");
+    if (countCategory("reporter_identity") > 1 || countCategory("victim_identity") > 1 || countCategory("representation_authorization") > 1 || countCategory("source_information") > 1) {
       return error("Lampiran identitas dan bukti awal masing-masing hanya menerima satu file.");
     }
     if (lossModeProvided) {
@@ -520,11 +536,11 @@ async function handleApi(request, env, url) {
 
     try {
       const statements = [
-        db.prepare("INSERT INTO reports (id,ticket,full_name,phone,email,category,title,incident_date,incident_location,description,status,ip_address,country,region,city,postal_code,as_organization,asn,timezone,user_agent,device_type,device_brand,device_model,os_name,browser_name,device_platform,device_platform_version,device_source,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,'Baru',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+        db.prepare("INSERT INTO reports (id,ticket,full_name,phone,email,category,title,incident_date,incident_location,description,status,ip_address,country,region,city,postal_code,as_organization,asn,timezone,user_agent,device_type,device_brand,device_model,os_name,browser_name,device_platform,device_platform_version,device_source,created_at,updated_at,consent_version,consent_at) VALUES (?,?,?,?,?,?,?,?,?,?,'Baru',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
           .bind(id,ticket,fullName,phone,email,category,title,incidentDate,null,description,
             ip,geo.country || null,geo.region || null,geo.city || null,geo.postalCode || null,geo.asOrganization || null,geo.asn,geo.timezone || null,
             userAgent || null,device.type,device.brand || null,device.model || null,device.osName,device.browser,device.platform || null,
-            device.platformVersion || null,device.source,now,now),
+            device.platformVersion || null,device.source,now,now,consentVersion,now),
         db.prepare("UPDATE reports SET report_details_json=? WHERE id=?").bind(JSON.stringify(normalizedDetails),id),
         db.prepare("INSERT INTO report_status_history (id,report_id,status,note,actor,created_at) VALUES (?,?,?,?,?,?)")
           .bind(crypto.randomUUID(),id,"Baru","Laporan berhasil diterima oleh sistem.","system",now)
