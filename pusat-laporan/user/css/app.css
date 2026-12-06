@@ -109,12 +109,12 @@ body{font-family:"Poppins",system-ui,-apple-system,sans-serif;color:var(--ink);b
 .report-choice{display:inline-flex;align-items:center;gap:9px;min-height:43px;padding:9px 14px;border:1px solid #eadde0;border-radius:10px;background:#fff;font-size:.84rem;cursor:pointer}
 .report-choice:has(input:checked){border-color:#a20d1a;background:#fff5f6;color:#790711}
 .report-choice input{width:17px;height:17px;accent-color:#a20d1a}
-.report-conditional-panel{padding:16px;border:1px solid #eee0e2;border-radius:12px;background:#fffafb}
+.report-conditional-panel{margin-top:4px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .report-conditional-panel h3{margin:0 0 14px;font-size:.9rem;font-weight:800;color:#81101a}
 .report-file-input{min-height:44px;padding:.45rem .65rem;background:#fff}
 .report-file-input::file-selector-button{margin:-.45rem .75rem -.45rem -.65rem;padding:.72rem .9rem;border:0;border-right:1px solid #e8dfe1;background:#fff5f6;color:#83101b;font-weight:700}
 .transaction-list{display:grid;gap:14px}
-.transaction-card{padding:16px;border:1px solid #e9dfe1;border-radius:13px;background:#fff;box-shadow:0 3px 12px rgba(55,20,26,.035)}
+.transaction-card{padding:16px 0;border:0;border-top:1px solid #e9dfe1;border-radius:0;background:transparent;box-shadow:none}
 .transaction-card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px;padding-bottom:11px;border-bottom:1px solid #f0e9ea}
 .transaction-title{margin:0;color:#83101b;font-size:.95rem;font-weight:800}
 .tx-remove{font-size:.73rem}
@@ -174,10 +174,11 @@ body{font-family:"Poppins",system-ui,-apple-system,sans-serif;color:var(--ink);b
   box-shadow: none;
 }
 .report-spec-form > .report-spec-section .transaction-card {
-  border: 1px solid #e9dfe1;
-  border-radius: 13px;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(55,20,26,.025);
+  border: 0;
+  border-top: 1px solid #e9dfe1;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 /* Replace Bootstrap's green success palette with the site's red palette. */
@@ -191,7 +192,7 @@ body{font-family:"Poppins",system-ui,-apple-system,sans-serif;color:var(--ink);b
 .badge.text-bg-success{background:#a20d1a!important;color:#fff!important}
 
 /* Five-step report wizard. */
-.report-wizard-progress{margin:0 0 18px;padding:18px;border:1px solid #eddee1;border-radius:14px;background:#fff;box-shadow:0 3px 12px rgba(70,5,15,.035)}
+.report-wizard-progress{margin:0 0 18px;padding:0 0 18px;border:0;border-bottom:1px solid #eddee1;border-radius:0;background:transparent;box-shadow:none}
 .report-wizard-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
 .report-wizard-summary span{color:#8b0712;font-size:.7rem;font-weight:800;letter-spacing:.08em}
 .report-wizard-summary strong{color:#2a1d20;font-size:.83rem;font-weight:750;text-align:right}
@@ -238,7 +239,7 @@ body{font-family:"Poppins",system-ui,-apple-system,sans-serif;color:var(--ink);b
 
 /* Mobile stepper: centered vertical steps, matching the supplied reference. */
 @media(max-width:759.98px){
- .report-wizard-progress{padding:21px 15px 18px}
+ .report-wizard-progress{padding:0 0 18px}
  .report-stepper{grid-template-columns:1fr;gap:25px}
  .report-stepper li{display:flex;justify-content:center}
  .report-step-trigger{flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:83px;padding:5px 8px;text-align:center}
