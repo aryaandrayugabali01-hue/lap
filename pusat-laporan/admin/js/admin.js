@@ -80,6 +80,11 @@ document.addEventListener("DOMContentLoaded",()=>{
    ["Nama bank / PJP pengirim",data.sender_bank],["Nomor rekening / akun / wallet pengirim",data.sender_account],
    ["Nama pemilik rekening / akun pengirim",data.sender_account_name]
   ]);
+  grid("Rekening / akun tujuan",[
+   ["Bank / PJP / penyedia tujuan",data.reported_account_provider],
+   ["Nomor rekening / ID merchant / identitas QRIS tujuan",data.reported_account_identifier],
+   ["Nama pemilik rekening / merchant",data.reported_account_owner]
+  ]);
   const transactions=Array.isArray(data.transactions)?data.transactions:[];
   const section=document.createElement("section");section.className="structured-subsection";
   const heading=document.createElement("h4");heading.textContent="Rincian transaksi / deposit ("+transactions.length+")";section.append(heading);
@@ -143,7 +148,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   selectedId=r.id;$("detail-ticket").textContent=r.ticket;$("detail-created").textContent="Diterima "+date(r.created_at);
   const badge=$("detail-status-badge");badge.textContent=r.status;badge.dataset.status=r.status;
   dataCells($("reporter-data"),[["Nama lengkap",r.full_name],["WhatsApp",r.phone],["Email",r.email],["Tanggal kejadian",r.incident_date],["Kategori",r.category]]);
-  dataCells($("report-data"),[["Judul",r.title],["Lokasi kejadian",r.incident_location],["Waktu diterima",date(r.created_at)]]);
+  dataCells($("report-data"),[["Judul",r.title],["Lokasi kejadian",r.incident_location],["Waktu diterima",date(r.created_at)],["Versi persetujuan",r.consent_version],["Waktu persetujuan",date(r.consent_at)]]);
   $("report-description").textContent=r.description||"-";
   renderStructuredReport($("structured-report-data"),r.report_details_json);
   $("detail-ip").textContent=r.ip_address||"Tidak tersedia";
@@ -162,7 +167,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   const grid=$("attachment-grid");grid.replaceChildren();
   if(!(r.attachments||[]).length)grid.innerHTML='<div class="admin-empty">Tidak ada gambar lampiran.</div>';
   const attachmentLabels={
-   reporter_identity:"Identitas pelapor",victim_identity:"Identitas korban / dokumen pendukung",
+   reporter_identity:"Identitas pelapor",victim_identity:"Identitas korban",
+   representation_authorization:"Surat kuasa / kewenangan mewakili korban",
    source_information:"Bukti awal mengenal platform",transaction_history_evidence:"Bukti riwayat transaksi / mutasi / transfer",transaction_proof:"Bukti transaksi (format lama)",
    accessible_account_proof:"Bukti akun masih dapat diakses",blocked_chat_proof:"Bukti chat pemblokiran"
   };
