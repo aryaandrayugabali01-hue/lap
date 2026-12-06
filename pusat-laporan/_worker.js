@@ -287,6 +287,7 @@ async function handleApi(request, env, url) {
   }
 
   if (method === "POST" && path === "/api/reports") {
+    if (!isSameOriginRequest(request, url)) return error("Asal permintaan tidak sah.", 403);
     const declaredLength = Number(request.headers.get("Content-Length") || 0);
     if (declaredLength > MAX_TOTAL_ATTACHMENT_BYTES + 65536) return error("Ukuran seluruh dokumen terlalu besar. Maksimal gabungan 10 MB.", 413);
     let form;
