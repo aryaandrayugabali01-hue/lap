@@ -137,7 +137,7 @@ test("kebijakan privasi dan FAQ cocok dengan data formulir dan aturan upload", (
 
 test("semua halaman memakai satu versi cache aset dan Worker pin yang benar", () => {
   for (const [name, page] of [["beranda", home], ["form", form], ["status", statusPage], ["admin", adminPage]]) {
-    const assets = [...page.matchAll(/(?:href|src)="(\\/[^"]+\\.(?:css|js)(?:\\?v=[^"]*)?)"/g)].map((match) => match[1]);
+    const assets = [...page.matchAll(/(?:href|src)="([^"]+)"/g)].map((match) => match[1]).filter((asset) => asset.startsWith("/") && /\.(?:css|js)(?:\?|$)/.test(asset));
     assert.ok(assets.length > 0, name + ": tidak ada aset lokal");
     assert.ok(assets.every((asset) => asset.endsWith("?v=20261206-09")), name + ": versi cache aset tidak seragam");
   }
