@@ -31,7 +31,9 @@ CREATE TABLE IF NOT EXISTS reports (
   device_platform_version TEXT,
   device_source TEXT,
   created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
+  updated_at TEXT NOT NULL,
+  consent_version TEXT,
+  consent_at TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_reports_created_at ON reports(created_at DESC);
