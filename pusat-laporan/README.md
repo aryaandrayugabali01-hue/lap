@@ -44,7 +44,7 @@ Alamat lama `/user`, `/user/`, dan `/user/index.html` diarahkan ke beranda utama
 - `GET /api/admin/session` — memeriksa sesi.
 - `GET /api/admin/reports` dan `GET /api/admin/reports/:id` — daftar/detail admin.
 - `GET /api/admin/attachments/:id` — lampiran khusus admin.
-- `PATCH /api/admin/reports/:id` — perubahan status dan/atau tanggapan.
+- `PATCH /api/admin/reports/:id` — perubahan status, tanggapan, dan pengaturan penahanan penghapusan otomatis (`retention_hold`).
 
 Saat admin mengubah status sekaligus menulis tanggapan, riwayat status mencatat perubahan status dan tanggapan ditampilkan satu kali pada bagian tanggapan petugas.
 
@@ -60,17 +60,17 @@ Saat admin mengubah status sekaligus menulis tanggapan, riwayat status mencatat 
 
 ## Database
 
-Jalankan `worker/schema.sql` pada database baru. Untuk instalasi lama, jalankan migrasi secara berurutan: `migrations/0002_report_submission_attempts.sql`, `migrations/0003_remove_legacy_admin_settings.sql`, `migrations/0004_expanded_judi_trading_report.sql`, dan `migrations/0005_report_consent_audit.sql` jika kolom persetujuan belum tersedia. Migrasi 0003 menghapus tabel pengaturan password lama yang sudah tidak digunakan; pada database produksi tabel tersebut telah dipastikan kosong sebelum migrasi. Migrasi 0004 menambahkan `reports.report_details_json` serta metadata `document_type` dan `transaction_index` pada lampiran. Database produksi saat ini sudah memiliki kolom-kolom `report_details_json`, `document_type`, `transaction_index`, `consent_version`, dan `consent_at`; jangan menjalankan ulang migrasi ALTER TABLE pada database yang sudah memilikinya.
+Jalankan `worker/schema.sql` pada database baru. Untuk instalasi lama, jalankan migrasi secara berurutan: `migrations/0002_report_submission_attempts.sql`, `migrations/0003_remove_legacy_admin_settings.sql`, `migrations/0004_expanded_judi_trading_report.sql`, dan `migrations/0005_report_consent_audit.sql` jika kolom persetujuan belum tersedia. Migrasi 0003 menghapus tabel pengaturan password lama yang sudah tidak digunakan; pada database produksi tabel tersebut telah dipastikan kosong sebelum migrasi. Migrasi 0004 menambahkan `reports.report_details_json` serta metadata `document_type` dan `transaction_index` pada lampiran. Database produksi saat ini sudah memiliki kolom-kolom `report_details_json`, `document_type`, `transaction_index`, `consent_version`, `consent_at`, dan `retention_hold`; jangan menjalankan ulang migrasi ALTER TABLE pada database yang sudah memilikinya.
 
-Lampiran JPG, PNG, dan PDF saat ini disimpan sebagai BLOB di D1, termasuk dokumen identitas dan bukti transaksi. Metadata jenis dokumen serta indeks transaksi dicatat agar bukti dapat ditautkan ke bagian laporan yang tepat. R2 belum dikonfigurasi pada infrastruktur yang tersedia; pantau kapasitas database sebelum volume lampiran meningkat. Masa retensi dokumen identitas dan lampiran masih belum ditetapkan oleh pengelola.
+Lampiran JPG, PNG, dan PDF saat ini disimpan sebagai BLOB di D1, termasuk dokumen identitas dan bukti transaksi. Metadata jenis dokumen serta indeks transaksi dicatat agar bukti dapat ditautkan ke bagian laporan yang tepat. R2 belum dikonfigurasi pada infrastruktur yang tersedia; pantau kapasitas database sebelum volume lampiran meningkat. Retensi operasional ditetapkan 24 bulan setelah laporan berstatus `Selesai` atau `Ditolak`. Worker menjalankan pembersihan otomatis setiap hari pukul 01.00 WIB. Lampiran, rincian laporan, riwayat, dan tanggapan terhapus melalui foreign-key cascade saat laporan kedaluwarsa. Administrator dapat mengaktifkan `retention_hold` untuk menahan penghapusan pada laporan yang masih terkait sengketa, pemeriksaan, atau kewajiban hukum.
 
 ## Privasi dan batas layanan
 
 - Data teknis yang dicatat meliputi IP koneksi dari Cloudflare, waktu, perkiraan geolokasi jaringan, User-Agent, serta metadata browser/perangkat bila tersedia.
 - Lokasi IP adalah perkiraan jaringan, bukan alamat jalan/rumah. Model perangkat bergantung pada Client Hints/User-Agent.
 - Nomor tiket merupakan kunci akses ringkasan status dan harus dijaga pribadi.
-- Masa retensi formal serta kanal permintaan akses/koreksi/penghapusan data masih menunggu penetapan pengelola. Rekaman persetujuan menyimpan versi kebijakan dan waktu persetujuan pada kolom `consent_version` dan `consent_at`.
+- Masa retensi operasional 24 bulan telah dipasang. Hak akses, salinan, koreksi, penghentian pemrosesan, penarikan persetujuan, dan penghapusan harus dapat diajukan melalui kanal resmi. Identitas hukum Pengendali Data Pribadi dan kanal kontak pengajuan hak tersebut belum diberikan oleh pengelola dan masih menjadi syarat sebelum penerimaan laporan publik. Rekaman persetujuan menyimpan versi kebijakan dan waktu persetujuan pada kolom `consent_version` dan `consent_at`.
 - Verifikasi manusia Turnstile belum diaktifkan; pembatasan dasar per IP sudah tersedia.
 - Portal ini independen, bukan situs resmi OJK atau instansi pemerintah. Pengiriman laporan tidak otomatis membekukan rekening/transaksi atau menjamin pengembalian dana.
 
-Hostname khusus belum ditautkan. Pengujian browser end-to-end dilakukan setelah URL final dipasang.
+Hostname `iasc-jt.my.id` telah ditautkan ke Worker `pusat-laporan`; zona Cloudflare masih `pending` menunggu propagasi nameserver dari registrar. Pengujian HTTP publik dan browser end-to-end dilakukan setelah zona berstatus `active`.
